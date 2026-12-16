@@ -6,6 +6,8 @@ import { FitMap } from './components/FitMap'
 import { QuestionScreen } from './components/QuestionScreen'
 import { ResultScreen } from './components/ResultScreen'
 import { StartScreen } from './components/StartScreen'
+import { ThemeButton } from './components/ThemeButton'
+import { EXAMPLES } from './content/results'
 import { QUESTIONS, type Answers } from './logic/questions'
 import { evaluate, position } from './logic/scoring'
 import { fromHash, toHash } from './logic/share'
@@ -37,7 +39,7 @@ export default function App() {
       firstRender.current = false
       return
     }
-    panel.current?.querySelector<HTMLElement>('h1, h2')?.focus({ preventScroll: true })
+    panel.current?.querySelector<HTMLElement>('h1')?.focus({ preventScroll: true })
     // The result starts at the top so phones show where the pin landed, not just the text.
     if (step === RESULT) window.scrollTo(0, 0)
     else panel.current?.scrollIntoView({ block: 'nearest' })
@@ -78,12 +80,17 @@ export default function App() {
 
   // --- What people see: top bar, map, current screen, bottom bar ---
   const result = step === RESULT ? evaluate(answers) : null
+  // Why: example numbers are made up, so the result page must say it is an example.
+  const isExample = EXAMPLES.some((e) => toHash(e.name, e.answers) === toHash(name, answers))
 
   return (
     <div className="page">
       <header>
         <span className="brand">AI Fit Finder</span>
-        {step !== START && <button className="link" onClick={restart}>Start again</button>}
+        <div className="top-buttons">
+          {step !== START && <button className="link" onClick={restart}>Start again</button>}
+          <ThemeButton />
+        </div>
       </header>
 
       <main data-view={result ? 'result' : step === START ? 'start' : 'question'}>
@@ -101,12 +108,12 @@ export default function App() {
               onBack={() => setStep(step - 1)}
             />
           )}
-          {result && <ResultScreen name={name} result={result} onEdit={() => setStep(0)} />}
+          {result && <ResultScreen name={name} isExample={isExample} result={result} onEdit={() => setStep(0)} />}
         </section>
       </main>
 
       <footer>
-        <p>Your answers stay in your browser. Nothing is sent or saved.</p>
+        <p>Your answers stay in your browser. They are never sent or saved.</p>
         <p>
           Built by <a href="https://github.com/Krishnanunnikj">Krishnanunni K J</a>
         </p>

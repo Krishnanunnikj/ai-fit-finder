@@ -19,6 +19,8 @@ You tell it about one job. It asks you ten easy questions. Then a red pin lands 
 3. Watch the red pin move while you answer.
 4. Read your answer.
 
+Like dark colours? Tap the moon at the top.
+
 ## What the answers mean
 
 | The pin lands on | What it means |
@@ -44,7 +46,7 @@ The place where the pin stops is your answer. There is no AI inside this app. It
 
 ## Is it private?
 
-Yes. Your answers stay on your own computer. The app does not send them anywhere.
+Yes. Your answers stay on your own computer. The app does not send them anywhere. It only remembers if you like light or dark colours.
 
 If you copy the link and give it to someone, they can see your answers. So only share it with people you trust.
 
@@ -79,12 +81,15 @@ Every file starts with a note that says what it is for. Inside each file, every 
 | `index.html` | The one web page. The app opens inside it. |
 | `src/main.tsx` | Starts the app. |
 | `src/App.tsx` | Remembers your answers and picks which screen to show. |
-| `src/styles.css` | Colours, sizes and movement. |
+| `src/tokens.css` | The list of colours, fonts and speeds. |
+| `src/styles.css` | Uses that list to make the app look right. |
 | **The screens** | |
 | `src/components/StartScreen.tsx` | The first page. |
 | `src/components/QuestionScreen.tsx` | Shows one question at a time. |
 | `src/components/ResultScreen.tsx` | Shows your answer. |
 | `src/components/FitMap.tsx` | Draws the map and moves the pin. |
+| `src/components/ThemeButton.tsx` | The button for light and dark colours. |
+| `src/components/shake.ts` | Shakes a box when the answer in it is wrong. |
 | **The words** | |
 | `src/logic/questions.ts` | The ten questions. |
 | `src/content/results.ts` | The words for each answer. |

@@ -11,11 +11,24 @@
     <meta name="description" content="Answer ten questions about a task at work and see whether it needs AI, simple automation, or just a better process. Free and private." />
     <meta property="og:title" content="Does this task really need AI?" />
     <meta property="og:description" content="Ten questions, one honest answer. Free and private." />
-    <meta name="theme-color" content="#e6eeeb" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+
+    <!-- SECTION 3: FONTS. Loaded early, so the words do not jump. -->
+    <link rel="preload" href="/node_modules/@fontsource-variable/bricolage-grotesque/files/bricolage-grotesque-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/node_modules/@fontsource/atkinson-hyperlegible/files/atkinson-hyperlegible-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin />
+
+    <!-- SECTION 4: LIGHT OR DARK. Runs first, so the page never flashes the wrong colour. -->
+    <script>
+      var theme
+      try { theme = localStorage.getItem('theme') } catch (e) {}
+      if (theme !== 'light' && theme !== 'dark') {
+        theme = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
+      }
+      document.documentElement.dataset.theme = theme
+    </script>
   </head>
   <body>
-    <!-- SECTION 3: THE APP. It is empty here. src/main.tsx fills it in. -->
+    <!-- SECTION 5: THE APP. It is empty here. src/main.tsx fills it in. -->
     <div id="root"></div>
     <noscript>AI Fit Finder needs JavaScript to run.</noscript>
     <script type="module" src="/src/main.tsx"></script>

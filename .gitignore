@@ -8,3 +8,7 @@ dist/
 
 # SECTION 2: Private settings and passwords
 .env*
+
+# SECTION 3: Design notes and test pages, only for this laptop
+.claude/
+.design-previews/

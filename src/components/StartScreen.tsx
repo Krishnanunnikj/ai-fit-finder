@@ -1,10 +1,11 @@
 // FILE: StartScreen.tsx
 // The first page. People type a task, or open a finished example.
 
-import type { FormEvent } from 'react'
+import { useRef, useState, type FormEvent } from 'react'
 import { EXAMPLES } from '../content/results'
 import type { Answers } from '../logic/questions'
 import { MAX_NAME } from '../logic/share'
+import { shake } from './shake'
 
 // ============================================================================
 // SECTION 1: WHAT THIS SCREEN NEEDS
@@ -21,9 +22,15 @@ interface StartProps {
 // SECTION 2: THE SCREEN
 // ============================================================================
 export function StartScreen({ name, setName, onStart, onExample }: StartProps) {
+  const box = useRef<HTMLInputElement>(null)
+  const [tried, setTried] = useState(false)
+  const wrong = tried && !name.trim()
+
   function submit(e: FormEvent) {
     e.preventDefault()
-    onStart()
+    setTried(true)
+    if (name.trim()) onStart()
+    else shake(box.current)
   }
   return (
     <div className="step">
@@ -34,15 +41,17 @@ export function StartScreen({ name, setName, onStart, onExample }: StartProps) {
         automation, or just a better process.
       </p>
       {/* The box where people type their task */}
-      <form onSubmit={submit}>
+      <form onSubmit={submit} noValidate>
         <label htmlFor="task">Which task do you want to check?</label>
         <div className="row">
           <input
-            id="task" type="text" value={name} required maxLength={MAX_NAME} autoComplete="off"
+            ref={box} id="task" type="text" value={name} required maxLength={MAX_NAME} autoComplete="off"
             placeholder="Replying to customer emails" onChange={(e) => setName(e.target.value)}
+            aria-invalid={wrong} aria-describedby={wrong ? 'task-error' : undefined}
           />
           <button className="primary">Start</button>
         </div>
+        {wrong && <p className="error" id="task-error" role="alert">Type the name of a task first.</p>}
       </form>
       {/* Links to finished examples */}
       <div className="examples">

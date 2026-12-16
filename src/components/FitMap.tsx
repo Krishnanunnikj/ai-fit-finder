@@ -20,7 +20,7 @@ const y = (readiness: number) => H - (readiness / 100) * H
 // Why low in each region: the pin stands above its point, so it rarely covers a name there.
 const LABELS: Partial<Record<VerdictId, { at: [number, number]; lines: string[] }>> = {
   automation: { at: [12.5, 50], lines: ['Simple', 'automation'] },
-  agent: { at: [47.5, 73.5], lines: ['AI agent', 'with approval'] },
+  agent: { at: [47.5, 77], lines: ['AI agent', 'with approval'] },
   assistant: { at: [85, 45], lines: ['AI assistant'] },
   fix: { at: [25, 10], lines: ['Fix the', 'process first'] },
   people: { at: [75, 10], lines: ['Keep it', 'with people'] },

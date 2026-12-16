@@ -1,8 +1,9 @@
 // FILE: QuestionScreen.tsx
 // Shows one question at a time.
 
-import { useState, type FormEvent } from 'react'
+import { useRef, useState, type FormEvent } from 'react'
 import { QUESTIONS, type Question } from '../logic/questions'
+import { shake } from './shake'
 
 // ============================================================================
 // SECTION 1: WHAT THIS SCREEN NEEDS
@@ -29,7 +30,7 @@ export function QuestionScreen({ question, index, task, current, onAnswer, onBac
         Question {index + 1} of {QUESTIONS.length} <span className="task">{task}</span>
       </p>
       {/* The question */}
-      <h2 className="title" tabIndex={-1}>{question.title}</h2>
+      <h1 className="title" tabIndex={-1}>{question.title}</h1>
       <p className="lead">{question.help}</p>
       {/* The answers: a number box, or a list of buttons */}
       {question.kind === 'number' ? (
@@ -58,12 +59,20 @@ function NumberInput({ question, current, onAnswer }: {
   onAnswer: (value: number) => void
 }) {
   const [value, setValue] = useState(current?.toString() ?? '')
+  const box = useRef<HTMLInputElement>(null)
+  const [tried, setTried] = useState(false)
+  const number = Number(value)
+  const ok = Number.isInteger(number) && number >= 1 && number <= question.max
+  const wrong = tried && !ok
+
   function submit(e: FormEvent) {
     e.preventDefault()
-    onAnswer(Number(value))
+    setTried(true)
+    if (ok) onAnswer(number)
+    else shake(box.current)
   }
   return (
-    <form onSubmit={submit}>
+    <form onSubmit={submit} noValidate>
       <div className="picks">
         {question.picks.map((n) => (
           <button type="button" key={n} aria-pressed={value === String(n)} onClick={() => setValue(String(n))}>{n}</button>
@@ -72,13 +81,19 @@ function NumberInput({ question, current, onAnswer }: {
       <div className="row">
         <label className="number">
           <input
-            type="number" inputMode="numeric" min={1} max={question.max} step={1} required
+            ref={box} type="number" inputMode="numeric" min={1} max={question.max} step={1} required
             value={value} onChange={(e) => setValue(e.target.value)}
+            aria-invalid={wrong} aria-describedby={wrong ? 'number-error' : undefined}
           />
           {question.unit}
         </label>
         <button className="primary">Next</button>
       </div>
+      {wrong && (
+        <p className="error" id="number-error" role="alert">
+          Type a whole number from 1 to {question.max.toLocaleString('en')}.
+        </p>
+      )}
     </form>
   )
 }

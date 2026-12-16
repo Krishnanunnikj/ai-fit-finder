@@ -1,0 +1,55 @@
+/* FILE: tokens.css
+   Every colour, font and speed in one place.
+   Change a value here and it changes everywhere. */
+
+/* ============================================================================
+   SECTION 1: LIGHT COLOURS, FONTS AND SPEED
+   ============================================================================ */
+:root {
+  color-scheme: light;
+  --paper: #e6eeeb;
+  --sheet: #f8fbfa;
+  --ink: #12312d;
+  --ink-soft: #466460;
+  --ink-hover: #1f4d47;
+  --line: #a9c0ba;
+  --edge: #69857f;
+  --pin: #bf2f13;
+  --shadow: rgb(18 49 45 / 0.4);
+  --water: #b5d5e2;
+  --forest: #aed2a4;
+  --meadow: #d6e3a3;
+  --sand: #f0d69b;
+  --heather: #d8c0dc;
+
+  --display: 'Bricolage Grotesque Variable', system-ui, sans-serif;
+  --body: 'Atkinson Hyperlegible', system-ui, sans-serif;
+
+  --ease: cubic-bezier(0.2, 0.9, 0.25, 1);
+  --fast: 200ms;
+  --slow: 400ms;
+}
+
+/* ============================================================================
+   SECTION 2: DARK COLOURS
+   Only for screens. Paper always prints in the light colours.
+   ============================================================================ */
+@media screen {
+  :root[data-theme='dark'] {
+    color-scheme: dark;
+    --paper: #0f1f1d;
+    --sheet: #1a302d;
+    --ink: #e6f0ed;
+    --ink-soft: #a6bdb8;
+    --ink-hover: #ffffff;
+    --line: #38534e;
+    --edge: #7b9a94;
+    --pin: #ff9078;
+    --shadow: rgb(0 0 0 / 0.6);
+    --water: #2a5366;
+    --forest: #2e5f3b;
+    --meadow: #4c5826;
+    --sand: #634e22;
+    --heather: #5c4466;
+  }
+}
