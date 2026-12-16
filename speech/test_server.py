@@ -60,7 +60,8 @@ class HelperTest(unittest.TestCase):
     def test_blocks_other_websites(self):
         for origin in ("https://example.com", "http://localhost.example.com", "null", ""):
             for method in ("POST", "OPTIONS"):
-                status, _, headers = self.ask(method=method, Origin=origin)
+                body = b"x" * 100 if method == "POST" else None
+                status, _, headers = self.ask(body=body, method=method, Origin=origin)
                 self.assertEqual(status, 403, origin)
                 self.assertIsNone(headers["Access-Control-Allow-Origin"])
 

@@ -29,6 +29,8 @@ OUR_APP = re.compile(r"http://(localhost|127\.0\.0\.1)(:\d+)?")
 # ============================================================================
 def make_server(listen, port=PORT):
     class Helper(BaseHTTPRequestHandler):
+        timeout = 10  # Stop waiting for a page that goes silent, so others get a turn.
+
         # --- Safety check: only pages from this computer may use the helper ---
         # Why: any website you visit could otherwise try to talk to it.
         def allowed(self):
@@ -56,15 +58,18 @@ def make_server(listen, port=PORT):
             url = urlsplit(self.path)
             language = parse_qs(url.query).get("language", [""])[0]
             size = self.headers.get("Content-Length", "")
+            # Why read before saying no: Windows can lose our answer if we hang up
+            # while sound is still coming in. Sound that is too long is never read.
+            fits = size.isdigit() and int(size) <= MAX_BYTES
+            sound = self.rfile.read(int(size)) if fits else b""
             if not self.allowed():
                 return self.reply(403, {"error": "Only the app on this computer may use this."})
             if url.path != "/transcribe" or language not in LANGUAGES:
                 return self.reply(400, {"error": "Unknown page or language."})
-            if self.headers.get("Content-Type") != "audio/wav" or not size.isdigit():
+            if self.headers.get("Content-Type") != "audio/wav":
                 return self.reply(400, {"error": "Send a WAV sound."})
-            if not 44 < int(size) <= MAX_BYTES:
+            if len(sound) <= 44:
                 return self.reply(413, {"error": "The sound is empty or too long."})
-            sound = self.rfile.read(int(size))
             try:
                 # The folder and the sound are deleted as soon as the words are ready.
                 with tempfile.TemporaryDirectory() as folder:
