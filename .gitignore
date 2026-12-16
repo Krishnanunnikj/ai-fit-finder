@@ -4,6 +4,7 @@
 # SECTION 1: Made by the computer, so there is no need to save them
 node_modules/
 dist/
+__pycache__/
 *.log
 
 # SECTION 2: Private settings and passwords

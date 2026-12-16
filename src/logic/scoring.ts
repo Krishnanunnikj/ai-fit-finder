@@ -1,5 +1,5 @@
 // FILE: scoring.ts
-// The rules that turn ten answers into one result. There is no AI in here.
+// The rules that turn ten answers into one result. There is no AI in this file.
 // Anyone who doubts a result can read this file and see how it was reached.
 
 import { QUESTIONS, type Answers, type ChoiceId } from './questions'

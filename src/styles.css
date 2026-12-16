@@ -133,6 +133,17 @@ input::placeholder { color: var(--ink-soft); opacity: 1; }
 .number { display: flex; align-items: center; gap: 0.75rem; flex: 1 1 15rem; }
 .number input { width: 7.5rem; font: 650 1.3rem var(--display); }
 
+.speak { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem 0.75rem; margin-top: 1rem; }
+.speak .error { flex-basis: 100%; margin: 0; }
+select, .mic {
+  min-height: 2.9rem; padding: 0 0.9rem; max-width: 100%;
+  font: inherit; color: inherit; background: var(--sheet); border: 1.5px solid var(--edge); border-radius: 6px;
+}
+.mic { display: inline-flex; align-items: center; gap: 0.6rem; font-weight: 700; transition: border-color var(--fast); }
+.mic:hover { border-color: var(--ink); }
+.mic[data-state='listening'] { color: var(--pin); border-color: var(--pin); }
+:is(select, .mic):disabled { cursor: default; }
+
 .primary, .actions button {
   min-height: 3.1rem; padding: 0 1.4rem; border-radius: 6px; font-weight: 700;
   border: 1.5px solid var(--ink); transition: background var(--fast), color var(--fast), transform var(--fast) var(--ease);

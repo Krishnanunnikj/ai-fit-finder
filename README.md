@@ -14,7 +14,7 @@ You tell it about one job. It asks you ten easy questions. Then a red pin lands 
 
 ## How to use it
 
-1. Type the name of the job.
+1. Type the name of the job, or press **Speak** and say it.
 2. Answer ten questions. Most of them are just a tap on a button.
 3. Watch the red pin move while you answer.
 4. Read your answer.
@@ -40,13 +40,28 @@ Each answer you give is worth some points. The points move the pin.
 - The pin moves **right** when the job needs more thinking.
 - The pin moves **up** when the job is safer to give to a computer.
 
-The place where the pin stops is your answer. There is no AI inside this app. It only adds up points.
+The place where the pin stops is your answer. No AI picks the answer. The app only adds up points.
 
 **One safety rule never changes:** if a mistake could hurt someone, the app will never tell you to let AI do the job with only a quick check.
 
+## Say it instead of typing
+
+The app can listen to you in **English and all 22 official Indian languages**: Assamese, Bengali, Bodo, Dogri, Gujarati, Hindi, Kannada, Kashmiri, Konkani, Maithili, Malayalam, Manipuri, Marathi, Nepali, Odia, Punjabi, Sanskrit, Santali, Sindhi, Tamil, Telugu and Urdu.
+
+1. Pick your language from the list.
+2. Press **Speak** and say the name of the job.
+3. Press **Tap to stop**. Your words show up in the box.
+4. Fix any wrong words, then press **Start**.
+
+It can make mistakes, and it makes more mistakes in some languages. So always read the words first.
+
+You need to [turn on the speech helper](#turn-on-the-speech-helper) to use this. Typing works without it.
+
 ## Is it private?
 
-Yes. Your answers stay on your own computer. The app does not send them anywhere. It only remembers if you like light or dark colours.
+Yes. Your answers stay on your own computer. The app does not send them anywhere. It only remembers if you like light or dark colours, and which language you speak.
+
+Your voice stays on your computer too. The speech helper turns it into words, then deletes the sound.
 
 If you copy the link and give it to someone, they can see your answers. So only share it with people you trust.
 
@@ -72,6 +87,29 @@ To check that everything works, type:
 npm test
 ```
 
+## Turn on the speech helper
+
+The speech helper is a small program that listens to your voice. It uses a free AI model called [SraVaani 1.5](https://huggingface.co/ARTPARK-IISc/SraVaani-1.5), made by ARTPARK at the Indian Institute of Science.
+
+You do steps 1 to 3 only once:
+
+1. Install [Python](https://www.python.org/downloads/), version 3.10 or newer.
+2. Make a free account on Hugging Face. Open the [model page](https://huggingface.co/ARTPARK-IISc/SraVaani-1.5) and agree to its rules.
+3. Type these lines, one at a time. The second line asks you to sign in.
+
+   ```bash
+   pip install -r speech/requirements.txt
+   hf auth login
+   ```
+
+4. Start the helper. Keep this window open while you use the app.
+
+   ```bash
+   npm run speech
+   ```
+
+The first start is slow, because it downloads about 1 GB. Wait until it says **Ready**.
+
 ## What is inside
 
 Every file starts with a note that says what it is for. Inside each file, every part has a **SECTION** label that says what that part does.
@@ -89,6 +127,7 @@ Every file starts with a note that says what it is for. Inside each file, every 
 | `src/components/ResultScreen.tsx` | Shows your answer. |
 | `src/components/FitMap.tsx` | Draws the map and moves the pin. |
 | `src/components/ThemeButton.tsx` | The button for light and dark colours. |
+| `src/components/SpeakButton.tsx` | The language list and the Speak button. |
 | `src/components/shake.ts` | Shakes a box when the answer in it is wrong. |
 | **The words** | |
 | `src/logic/questions.ts` | The ten questions. |
@@ -97,6 +136,14 @@ Every file starts with a note that says what it is for. Inside each file, every 
 | `src/logic/scoring.ts` | Adds up the points and picks the answer. |
 | `src/logic/share.ts` | Makes the link you can share. |
 | `src/logic/logic.test.ts` | Checks that the rules work. It tries all 11,664 mixes of answers. |
+| `src/logic/speech.ts` | Records your voice and asks the helper for the words. |
+| `src/logic/speech.test.ts` | Checks that the voice part works. |
+| **The speech helper** | |
+| `speech/server.py` | Takes the sound from the app and sends back words. |
+| `speech/model.py` | Loads the AI model that understands speech. |
+| `speech/languages.json` | The list of languages. |
+| `speech/requirements.txt` | The list of parts the helper needs. |
+| `speech/test_server.py` | Checks that the helper works and is safe. |
 | **Settings** | |
 | `package.json` | The list of parts the app needs. |
 | `vite.config.ts`, `tsconfig.json` | Settings for the tools that build the app. |
@@ -108,4 +155,4 @@ Every file starts with a note that says what it is for. Inside each file, every 
 
 Yes, for free. Please keep the [licence](LICENSE) with it.
 
-Made by [Krishnanunni K J](https://github.com/Krishnanunnikj) with React, TypeScript and Vite.
+Made by [Krishnanunni K J](https://github.com/Krishnanunnikj) with React, TypeScript, Vite and Python.

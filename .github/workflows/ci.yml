@@ -25,4 +25,5 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm test
+      - run: npm run test:speech
       - run: npm run build

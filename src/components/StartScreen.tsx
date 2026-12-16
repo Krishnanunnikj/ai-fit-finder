@@ -6,6 +6,7 @@ import { EXAMPLES } from '../content/results'
 import type { Answers } from '../logic/questions'
 import { MAX_NAME } from '../logic/share'
 import { shake } from './shake'
+import { SpeakButton } from './SpeakButton'
 
 // ============================================================================
 // SECTION 1: WHAT THIS SCREEN NEEDS
@@ -52,6 +53,13 @@ export function StartScreen({ name, setName, onStart, onExample }: StartProps) {
           <button className="primary">Start</button>
         </div>
         {wrong && <p className="error" id="task-error" role="alert">Type the name of a task first.</p>}
+        {/* Or say the task. People can still fix the words before they press Start */}
+        <SpeakButton
+          onWords={(text) => {
+            setName(text.slice(0, MAX_NAME))
+            box.current?.focus()
+          }}
+        />
       </form>
       {/* Links to finished examples */}
       <div className="examples">
