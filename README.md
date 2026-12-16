@@ -95,7 +95,6 @@ Every file starts with a note that says what it is for. Inside each file, every 
 | **Settings** | |
 | `package.json` | The list of parts the app needs. |
 | `vite.config.ts`, `tsconfig.json` | Settings for the tools that build the app. |
-| `wrangler.jsonc`, `public/_headers` | Settings for putting the app online safely. |
 | `.github/workflows/ci.yml` | Tells GitHub to run the checks after every change. |
 
 **New here?** Read `App.tsx` first, then `scoring.ts`.
