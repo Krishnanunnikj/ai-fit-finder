@@ -55,6 +55,8 @@ The app can listen to you in **English and all 22 official Indian languages**: A
 
 It can make mistakes, and it makes more mistakes in some languages. So always read the words first.
 
+You can mix in English words, but not when you pick Urdu or Kashmiri.
+
 You need to [turn on the speech helper](#turn-on-the-speech-helper) to use this. Typing works without it.
 
 ## Is it private?
