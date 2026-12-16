@@ -1,0 +1,196 @@
+/* Look: a printed walking map. Flat land colours, thin contour lines, one red pin. */
+:root {
+  color-scheme: light;
+  --paper: #e6eeeb;
+  --sheet: #f8fbfa;
+  --ink: #12312d;
+  --ink-soft: #466460;
+  --line: #a9c0ba;
+  --pin: #d23a1e;
+  --water: #b5d5e2;
+  --forest: #aed2a4;
+  --meadow: #d6e3a3;
+  --sand: #f0d69b;
+  --heather: #d8c0dc;
+  --ease: cubic-bezier(0.2, 0.9, 0.25, 1);
+  --display: 'Bricolage Grotesque Variable', system-ui, sans-serif;
+  font-family: 'Atkinson Hyperlegible', system-ui, sans-serif;
+  font-size: 106.25%;
+  line-height: 1.5;
+  color: var(--ink);
+  background: var(--paper);
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+body { margin: 0; }
+h1, h2, h3, p, ul, ol, figure { margin: 0; }
+ul, ol { padding: 0; }
+button, input { font: inherit; color: inherit; }
+button { cursor: pointer; }
+a { color: inherit; }
+:focus-visible { outline: 3px solid var(--pin); outline-offset: 3px; }
+:is(h1, h2)[tabindex]:focus { outline: none; }
+
+.page {
+  min-height: 100svh;
+  max-width: 80rem;
+  margin: 0 auto;
+  padding: 1.25rem clamp(1rem, 4vw, 3rem);
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  gap: 1.5rem;
+}
+header, footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.25rem 2rem; align-items: baseline; }
+.brand { font: 700 1.15rem var(--display); }
+footer { font-size: 0.9rem; color: var(--ink-soft); }
+
+main {
+  display: grid;
+  grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr);
+  gap: clamp(2rem, 5vw, 4.5rem);
+  align-items: center;
+}
+main[data-view='result'] { align-items: start; }
+main[data-view='result'] .map { position: sticky; top: 1.25rem; }
+
+/* ---------- Map ---------- */
+.map-frame {
+  background: var(--sheet);
+  padding: 0.6rem;
+  border-radius: 6px;
+  box-shadow: 0 1px 0 var(--line), 0 18px 40px -24px rgb(18 49 45 / 0.45);
+}
+.map svg { display: block; width: 100%; height: auto; overflow: hidden; border-radius: 2px; }
+.map figcaption {
+  display: flex; justify-content: space-between; gap: 1rem;
+  padding: 0.6rem 0.6rem 0; font-size: 0.9rem; color: var(--ink-soft);
+}
+.region { transition: opacity 0.7s var(--ease); }
+.region[data-faded='true'] { opacity: 0.28; }
+.region rect { shape-rendering: crispEdges; }
+.region-automation { fill: var(--water); }
+.region-agent { fill: var(--forest); }
+.region-assistant { fill: var(--meadow); }
+.region-fix { fill: var(--sand); }
+.region-people { fill: var(--heather); }
+.contours { fill: none; stroke: var(--ink); stroke-width: 0.8; opacity: 0.15; }
+.borders { fill: none; stroke: var(--sheet); stroke-width: 3; }
+.place {
+  font: 650 21px var(--display);
+  fill: var(--ink);
+  text-anchor: middle;
+  transition: opacity 0.7s var(--ease);
+}
+.place[data-faded='true'] { opacity: 0.5; }
+.pin { transition: transform 0.9s var(--ease); }
+.search {
+  fill: rgb(210 58 30 / 0.07);
+  stroke: var(--pin);
+  stroke-width: 1.5;
+  stroke-dasharray: 5 6;
+  vector-effect: non-scaling-stroke;
+  transition: transform 0.9s var(--ease);
+}
+.pin-body { fill: var(--pin); stroke: var(--sheet); stroke-width: 2; }
+.pin-eye { fill: var(--sheet); }
+.pin-shadow { fill: rgb(18 49 45 / 0.35); }
+
+/* ---------- Panel ---------- */
+.panel { scroll-margin-top: 1rem; }
+.step > * { animation: arrive 0.5s var(--ease) both; }
+.step > :nth-child(2) { animation-delay: 0.05s; }
+.step > :nth-child(3) { animation-delay: 0.1s; }
+.step > :nth-child(n + 4) { animation-delay: 0.15s; }
+@keyframes arrive { from { opacity: 0; transform: translateY(14px); } }
+
+h1, .title { font-family: var(--display); font-weight: 750; line-height: 1.06; letter-spacing: -0.02em; text-wrap: balance; }
+h1 { font-size: clamp(2.5rem, 5.2vw, 4.1rem); }
+.title { font-size: clamp(1.85rem, 3.4vw, 2.7rem); }
+.lead { margin-top: 1rem; font-size: 1.12rem; color: var(--ink-soft); max-width: 34rem; text-wrap: pretty; }
+
+form { margin-top: 1.75rem; }
+form > label { display: block; font-weight: 700; margin-bottom: 0.5rem; }
+.row { display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: center; }
+input {
+  min-height: 3.1rem; padding: 0 0.9rem;
+  background: var(--sheet); border: 1.5px solid var(--ink-soft); border-radius: 6px;
+}
+input::placeholder { color: var(--ink-soft); opacity: 1; }
+#task { flex: 1 1 15rem; min-width: 0; }
+.number { display: flex; align-items: center; gap: 0.75rem; flex: 1 1 15rem; }
+.number input { width: 7.5rem; font: 650 1.3rem var(--display); }
+
+.primary, .actions button {
+  min-height: 3.1rem; padding: 0 1.4rem; border-radius: 6px; font-weight: 700;
+  border: 1.5px solid var(--ink); transition: background 0.2s, color 0.2s, transform 0.2s var(--ease);
+}
+.primary { background: var(--ink); color: var(--sheet); }
+.actions button:not(.primary) { background: transparent; }
+.primary:hover { background: #1f4d47; }
+.actions button:not(.primary):hover { background: var(--sheet); }
+.primary:active, .options button:active { transform: scale(0.985); }
+.link { background: none; border: 0; padding: 0.6rem 0; text-decoration: underline; text-underline-offset: 0.2em; color: var(--ink-soft); }
+.link:hover { color: var(--ink); }
+
+.examples { margin-top: 2.25rem; }
+.examples h2 { font-size: 1rem; font-weight: 700; }
+.examples ul { list-style: none; display: flex; flex-wrap: wrap; gap: 0.1rem 1.5rem; }
+.examples button {
+  background: none; border: 0; padding: 0.5rem 0; text-align: left;
+  text-decoration: underline; text-decoration-color: var(--line); text-decoration-thickness: 2px; text-underline-offset: 0.3em;
+  transition: text-decoration-color 0.2s;
+}
+.examples button:hover { text-decoration-color: var(--pin); }
+
+.progress { font-size: 0.95rem; color: var(--ink-soft); margin-bottom: 1.1rem; }
+progress { display: block; width: 100%; height: 5px; margin-bottom: 0.7rem; appearance: none; border: 0; border-radius: 3px; overflow: hidden; background: var(--line); }
+progress::-webkit-progress-bar { background: var(--line); }
+progress::-webkit-progress-value { background: var(--pin); }
+progress::-moz-progress-bar { background: var(--pin); }
+.task { font-weight: 700; color: var(--ink); overflow-wrap: anywhere; }
+.progress .task { margin-left: 0.75rem; }
+
+.options { list-style: none; margin: 1.6rem 0 0.75rem; display: grid; gap: 0.6rem; }
+.options button, .picks button {
+  background: var(--sheet); border: 1.5px solid var(--line); border-radius: 6px;
+  transition: border-color 0.2s, transform 0.25s var(--ease);
+}
+.options button { width: 100%; min-height: 3.4rem; padding: 0.7rem 1.1rem; text-align: left; font-size: 1.06rem; }
+.options button:hover { border-color: var(--ink); transform: translateX(6px); }
+.picks button:hover { border-color: var(--ink); }
+:is(.options, .picks) button[aria-pressed='true'] { border-color: var(--ink); box-shadow: inset 0 0 0 1.5px var(--ink); }
+.picks { display: flex; gap: 0.6rem; margin-bottom: 1rem; }
+.picks button { min-width: 4.5rem; min-height: 3rem; font: 650 1.1rem var(--display); }
+form + .link { margin-top: 0.75rem; }
+
+/* ---------- Result ---------- */
+.result > .task { margin-bottom: 0.6rem; }
+.hours { margin: 1.75rem 0; padding: 1.2rem 0; border-block: 1.5px solid var(--line); }
+.figure { font: 700 clamp(1.5rem, 2.8vw, 2rem)/1.2 var(--display); margin-bottom: 0.4rem; }
+.hours p:last-child { color: var(--ink-soft); }
+.result h3 { font: 700 1.2rem var(--display); margin: 1.6rem 0 0.5rem; }
+.result :is(ul, ol) { padding-left: 1.3rem; display: grid; gap: 0.4rem; }
+.result li::marker { color: var(--pin); font-weight: 700; }
+.actions { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 2rem; }
+.small { margin-top: 0.8rem; font-size: 0.9rem; color: var(--ink-soft); }
+
+/* ---------- Small screens: the map stays in view above the question ---------- */
+@media (max-width: 56rem) {
+  main { grid-template-columns: minmax(0, 1fr); gap: 1.5rem; align-items: start; align-content: start; }
+  main[data-view='result'] .map { position: static; }
+  main[data-view='start'] .map { order: 1; }
+  .place { font-size: 25px; }
+  main[data-view='question'] .map { width: min(100%, 21rem); margin-inline: auto; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+
+@media print {
+  :root { background: white; font-size: 10.5pt; }
+  header, footer, .actions, .small { display: none; }
+  main { display: block; }
+  main[data-view='result'] .map { position: static; width: 60%; margin-bottom: 1rem; print-color-adjust: exact; }
+  .step > * { animation: none; }
+}

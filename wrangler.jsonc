@@ -1,0 +1,6 @@
+{
+  "name": "ai-fit-finder",
+  "compatibility_date": "2026-12-01",
+  // Static files only: no server code, so nothing a visitor types can reach a server.
+  "assets": { "directory": "./dist" }
+}
