@@ -1,10 +1,6 @@
 // FILE: speech.ts
 // Records your voice, and asks the speech helper on this computer for the words.
 
-import LANGUAGES from '../../speech/languages.json'
-
-export { LANGUAGES }
-
 // ============================================================================
 // SECTION 1: SETTINGS
 // ============================================================================
@@ -14,7 +10,7 @@ export const MAX_SECONDS = 30
 
 // ============================================================================
 // SECTION 2: RECORD
-// Opens the microphone. Call stop() to close it and get the sound.
+// Opens the microphone. soFar() gives all the sound up to now. close() ends it.
 // ============================================================================
 export async function record() {
   const mic = await navigator.mediaDevices.getUserMedia({ audio: true })
@@ -23,19 +19,20 @@ export async function record() {
   recorder.ondataavailable = (e) => parts.push(e.data)
   recorder.start()
 
-  return async function stop() {
-    const done = new Promise((resolve) => (recorder.onstop = resolve))
-    recorder.stop()
-    await done
-    // Why: this turns off the microphone light in the browser.
-    mic.getTracks().forEach((track) => track.stop())
-    const context = new AudioContext({ sampleRate: RATE })
-    try {
+  return {
+    async soFar() {
+      const ready = new Promise((resolve) => recorder.addEventListener('dataavailable', resolve, { once: true }))
+      recorder.requestData()
+      await ready
+      const context = new OfflineAudioContext(1, 1, RATE)
       const sound = await context.decodeAudioData(await new Blob(parts).arrayBuffer())
       return toWav(sound.getChannelData(0))
-    } finally {
-      void context.close()
-    }
+    },
+    close() {
+      recorder.stop()
+      // Why: this turns off the microphone light in the browser.
+      mic.getTracks().forEach((track) => track.stop())
+    },
   }
 }
 
@@ -65,13 +62,47 @@ export function toWav(samples: Float32Array) {
 // ============================================================================
 // SECTION 4: ASK FOR THE WORDS
 // ============================================================================
-export async function toWords(sound: Blob, language: string): Promise<string> {
-  const answer = await fetch(`${HELPER}?language=${language}`, {
+export async function toWords(sound: Blob): Promise<string> {
+  const answer = await fetch(HELPER, {
     method: 'POST',
     headers: { 'Content-Type': 'audio/wav' },
     body: sound,
   })
   if (!answer.ok) throw new Error('The helper could not read the sound')
-  const { text } = await answer.json()
+  return (await answer.json()).text
+}
+
+/** Puts the spoken words after anything that was already typed. */
+export function addWords(typed: string, words: string) {
+  const text = [typed.trim(), words].filter(Boolean).join(' ')
   return text.charAt(0).toUpperCase() + text.slice(1)
+}
+
+// ============================================================================
+// SECTION 5: NAME THE LANGUAGE
+// The model does not say which language it heard, but the letters tell us.
+// ============================================================================
+// Why some names are not exact: Hindi, Marathi and others share the same letters.
+const LETTERS: [RegExp, string][] = [
+  [/[\u0D00-\u0D7F]/g, 'Malayalam'],
+  [/[\u0B80-\u0BFF]/g, 'Tamil'],
+  [/[\u0C00-\u0C7F]/g, 'Telugu'],
+  [/[\u0C80-\u0CFF]/g, 'Kannada'],
+  [/[\u0A80-\u0AFF]/g, 'Gujarati'],
+  [/[\u0A00-\u0A7F]/g, 'Punjabi'],
+  [/[\u0B00-\u0B7F]/g, 'Odia'],
+  [/[\u0980-\u09FF]/g, 'Bengali'],
+  [/[\u1C50-\u1C7F]/g, 'Santali'],
+  [/[\uABC0-\uABFF\uAAE0-\uAAFF]/g, 'Manipuri'],
+  [/[\u0600-\u06FF]/g, 'Urdu or Kashmiri'],
+  [/[\u0900-\u097F]/g, 'Hindi or a similar language'],
+]
+
+export function languageOf(words: string) {
+  const counts = LETTERS.map(([letters, name]) => ({ name, count: words.match(letters)?.length ?? 0 }))
+  const most = counts.reduce((a, b) => (b.count > a.count ? b : a))
+  // Why English comes last: people mix English words into every language.
+  if (!most.count) return words ? 'English' : ''
+  // These two letters are used in Assamese, but not in Bengali.
+  return most.name === 'Bengali' && /[\u09F0\u09F1]/.test(words) ? 'Assamese' : most.name
 }

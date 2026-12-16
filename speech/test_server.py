@@ -16,11 +16,12 @@ from server import MAX_BYTES, make_server
 seen = []
 
 
-def pretend_model(file, language):
+def pretend_model(file):
     seen.append(file)
-    if language == "ur":
+    sound = Path(file).read_bytes()
+    if sound.startswith(b"broken"):
         raise RuntimeError("broken")
-    return f"नमस्ते {language} {len(Path(file).read_bytes())}"
+    return f"नमस्ते {len(sound)}"
 
 
 class HelperTest(unittest.TestCase):
@@ -34,12 +35,12 @@ class HelperTest(unittest.TestCase):
         cls.server.shutdown()
         cls.server.server_close()
 
-    def ask(self, language="hi", body=b"x" * 100, method="POST", path="/transcribe", **headers):
+    def ask(self, body=b"x" * 100, method="POST", path="/transcribe", **headers):
         headers = {"Origin": "http://localhost:5173", "Content-Type": "audio/wav"} | {
             key.replace("_", "-"): value for key, value in headers.items()
         }
         link = http.client.HTTPConnection("127.0.0.1", self.server.server_port, timeout=5)
-        link.request(method, f"{path}?language={language}", body, headers)
+        link.request(method, path, body, headers)
         answer = link.getresponse()
         result = answer.status, json.loads(answer.read()), answer.headers
         link.close()
@@ -50,7 +51,7 @@ class HelperTest(unittest.TestCase):
     # ============================================================================
     def test_returns_the_words(self):
         status, body, headers = self.ask()
-        self.assertEqual((status, body), (200, {"text": "नमस्ते hi 100"}))
+        self.assertEqual((status, body), (200, {"text": "नमस्ते 100"}))
         self.assertEqual(headers["Access-Control-Allow-Origin"], "http://localhost:5173")
 
     def test_deletes_the_sound(self):
@@ -69,14 +70,13 @@ class HelperTest(unittest.TestCase):
         self.assertEqual(self.ask(Host="example.com")[0], 403)
 
     def test_says_no_to_wrong_input(self):
-        self.assertEqual(self.ask(language="xx")[0], 400)
         self.assertEqual(self.ask(path="/other")[0], 400)
         self.assertEqual(self.ask(Content_Type="text/plain")[0], 400)
         self.assertEqual(self.ask(body=b"")[0], 413)
         self.assertEqual(self.ask(body=b"", Content_Length=str(MAX_BYTES + 1))[0], 413)
 
     def test_keeps_working_after_a_model_error(self):
-        self.assertEqual(self.ask(language="ur")[0], 500)
+        self.assertEqual(self.ask(body=b"broken" * 20)[0], 500)
         self.assertEqual(self.ask()[0], 200)
 
 

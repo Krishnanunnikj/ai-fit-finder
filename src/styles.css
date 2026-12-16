@@ -133,16 +133,20 @@ input::placeholder { color: var(--ink-soft); opacity: 1; }
 .number { display: flex; align-items: center; gap: 0.75rem; flex: 1 1 15rem; }
 .number input { width: 7.5rem; font: 650 1.3rem var(--display); }
 
-.speak { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem 0.75rem; margin-top: 1rem; }
-.speak .error { flex-basis: 100%; margin: 0; }
-select, .mic {
-  min-height: 2.9rem; padding: 0 0.9rem; max-width: 100%;
-  font: inherit; color: inherit; background: var(--sheet); border: 1.5px solid var(--edge); border-radius: 6px;
+.talk-box { position: relative; flex: 1 1 16rem; display: flex; }
+.talk-box input { flex: 1; min-width: 0; padding-right: 3.5rem; }
+.mic {
+  position: absolute; right: 0.25rem; top: 50%; translate: 0 -50%;
+  display: grid; place-items: center; width: 2.75rem; height: 2.75rem;
+  color: var(--ink-soft); background: none; border: 0; border-radius: 50%; transition: color var(--fast);
 }
-.mic { display: inline-flex; align-items: center; gap: 0.6rem; font-weight: 700; transition: border-color var(--fast); }
-.mic:hover { border-color: var(--ink); }
-.mic[data-state='listening'] { color: var(--pin); border-color: var(--pin); }
-:is(select, .mic):disabled { cursor: default; }
+.mic:hover { color: var(--ink); }
+.mic[data-on='true'] { color: var(--pin); }
+.mic[data-on='true']::before {
+  content: ''; position: absolute; inset: 0.3rem; border: 2px solid; border-radius: 50%; animation: pulse 1.4s var(--ease) infinite;
+}
+@keyframes pulse { from { opacity: 0.8; transform: scale(0.8); } to { opacity: 0; transform: scale(1.25); } }
+.heard { min-height: 1.6em; margin-top: 0.6rem; color: var(--ink-soft); }
 
 .primary, .actions button {
   min-height: 3.1rem; padding: 0 1.4rem; border-radius: 6px; font-weight: 700;

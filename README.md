@@ -14,7 +14,7 @@ You tell it about one job. It asks you ten easy questions. Then a red pin lands 
 
 ## How to use it
 
-1. Type the name of the job, or press **Speak** and say it.
+1. Type the name of the job, or tap the microphone and say it.
 2. Answer ten questions. Most of them are just a tap on a button.
 3. Watch the red pin move while you answer.
 4. Read your answer.
@@ -46,22 +46,26 @@ The place where the pin stops is your answer. No AI picks the answer. The app on
 
 ## Say it instead of typing
 
-The app can listen to you in **English and all 22 official Indian languages**: Assamese, Bengali, Bodo, Dogri, Gujarati, Hindi, Kannada, Kashmiri, Konkani, Maithili, Malayalam, Manipuri, Marathi, Nepali, Odia, Punjabi, Sanskrit, Santali, Sindhi, Tamil, Telugu and Urdu.
+The app can listen to you. It writes your words **while you talk**, and it works out your language by itself.
 
-1. Pick your language from the list.
-2. Press **Speak** and say the name of the job.
-3. Press **Tap to stop**. Your words show up in the box.
+1. Tap the microphone at the end of the box.
+2. Say the name of the job. Your words show up as you speak.
+3. Tap the red square to stop.
 4. Fix any wrong words, then press **Start**.
 
-It can make mistakes, and it makes more mistakes in some languages. So always read the words first.
+It knows English and many Indian languages, such as Assamese, Bengali, Gujarati, Hindi, Kannada, Malayalam, Marathi, Odia, Punjabi, Tamil and Telugu. You can mix in English words.
 
-You can mix in English words, but not when you pick Urdu or Kashmiri.
+Good to know:
+
+- It can make mistakes, so always read the words first.
+- Hindi, Marathi and some other languages use the same letters. For these, the app says "Hindi or a similar language".
+- Urdu and Kashmiri often come out in Hindi letters.
 
 You need to [turn on the speech helper](#turn-on-the-speech-helper) to use this. Typing works without it.
 
 ## Is it private?
 
-Yes. Your answers stay on your own computer. The app does not send them anywhere. It only remembers if you like light or dark colours, and which language you speak.
+Yes. Your answers stay on your own computer. The app does not send them anywhere. It only remembers if you like light or dark colours.
 
 Your voice stays on your computer too. The speech helper turns it into words, then deletes the sound.
 
@@ -129,7 +133,8 @@ Every file starts with a note that says what it is for. Inside each file, every 
 | `src/components/ResultScreen.tsx` | Shows your answer. |
 | `src/components/FitMap.tsx` | Draws the map and moves the pin. |
 | `src/components/ThemeButton.tsx` | The button for light and dark colours. |
-| `src/components/SpeakButton.tsx` | The language list and the Speak button. |
+| `src/components/SpeakButton.tsx` | The small microphone in the box. |
+| `src/components/useSpeech.ts` | Listens while you talk, and writes the words live. |
 | `src/components/shake.ts` | Shakes a box when the answer in it is wrong. |
 | **The words** | |
 | `src/logic/questions.ts` | The ten questions. |
@@ -138,12 +143,11 @@ Every file starts with a note that says what it is for. Inside each file, every 
 | `src/logic/scoring.ts` | Adds up the points and picks the answer. |
 | `src/logic/share.ts` | Makes the link you can share. |
 | `src/logic/logic.test.ts` | Checks that the rules work. It tries all 11,664 mixes of answers. |
-| `src/logic/speech.ts` | Records your voice and asks the helper for the words. |
+| `src/logic/speech.ts` | Records your voice, asks the helper for the words, and names the language. |
 | `src/logic/speech.test.ts` | Checks that the voice part works. |
 | **The speech helper** | |
 | `speech/server.py` | Takes the sound from the app and sends back words. |
 | `speech/model.py` | Loads the AI model that understands speech. |
-| `speech/languages.json` | The list of languages. |
 | `speech/requirements.txt` | The list of parts the helper needs. |
 | `speech/test_server.py` | Checks that the helper works and is safe. |
 | **Settings** | |

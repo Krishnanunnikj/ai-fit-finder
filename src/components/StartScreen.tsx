@@ -1,12 +1,13 @@
 // FILE: StartScreen.tsx
 // The first page. People type a task, or open a finished example.
 
-import { useRef, useState, type FormEvent } from 'react'
+import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { EXAMPLES } from '../content/results'
 import type { Answers } from '../logic/questions'
 import { MAX_NAME } from '../logic/share'
 import { shake } from './shake'
 import { SpeakButton } from './SpeakButton'
+import { useSpeech } from './useSpeech'
 
 // ============================================================================
 // SECTION 1: WHAT THIS SCREEN NEEDS
@@ -25,7 +26,13 @@ interface StartProps {
 export function StartScreen({ name, setName, onStart, onExample }: StartProps) {
   const box = useRef<HTMLInputElement>(null)
   const [tried, setTried] = useState(false)
-  const wrong = tried && !name.trim()
+  const speech = useSpeech(name, setName, MAX_NAME)
+  const wrong = tried && !name.trim() && speech.state === 'off'
+
+  // While people talk, keep the newest words in view.
+  useEffect(() => {
+    if (speech.state !== 'off' && box.current) box.current.scrollLeft = box.current.scrollWidth
+  }, [name, speech.state])
 
   function submit(e: FormEvent) {
     e.preventDefault()
@@ -45,21 +52,25 @@ export function StartScreen({ name, setName, onStart, onExample }: StartProps) {
       <form onSubmit={submit} noValidate>
         <label htmlFor="task">Which task do you want to check?</label>
         <div className="row">
-          <input
-            ref={box} id="task" type="text" value={name} required maxLength={MAX_NAME} autoComplete="off"
-            placeholder="Replying to customer emails" onChange={(e) => setName(e.target.value)}
-            aria-invalid={wrong} aria-describedby={wrong ? 'task-error' : undefined}
-          />
+          <div className="talk-box">
+            <input
+              ref={box} id="task" type="text" value={name} required maxLength={MAX_NAME} autoComplete="off"
+              placeholder="Replying to customer emails" onChange={(e) => setName(e.target.value)}
+              readOnly={speech.state !== 'off'}
+              aria-invalid={wrong} aria-describedby={wrong ? 'task-error' : undefined}
+            />
+            <SpeakButton state={speech.state} onStart={speech.start} onStop={speech.stop} />
+          </div>
           <button className="primary">Start</button>
         </div>
         {wrong && <p className="error" id="task-error" role="alert">Type the name of a task first.</p>}
-        {/* Or say the task. People can still fix the words before they press Start */}
-        <SpeakButton
-          onWords={(text) => {
-            setName(text.slice(0, MAX_NAME))
-            box.current?.focus()
-          }}
-        />
+        {/* What the microphone is doing, and which language it hears */}
+        <p className="heard" role="status">
+          {speech.state === 'on' && (speech.language ? `Listening. This sounds like ${speech.language}.` : 'Listening. Start talking.')}
+          {speech.state === 'ending' && 'Writing the last words.'}
+          {speech.state === 'off' && speech.language && `Written in ${speech.language}.`}
+        </p>
+        {speech.problem && <p className="error" role="alert">{speech.problem}</p>}
       </form>
       {/* Links to finished examples */}
       <div className="examples">

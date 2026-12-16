@@ -21,10 +21,15 @@ VERSION = "ffd15cc3d5ae9b9d7fa5cec6badac2accbf91e01"
 def load():
     model = AutoModel.from_pretrained(NAME, revision=VERSION, trust_remote_code=True).eval()
 
-    def listen(sound_file: str, language: str) -> str:
-        """Write down the words in one sound file."""
+    def listen(sound_file: str) -> str:
+        """Write down the words in one sound file. The model works out the language."""
         with torch.inference_mode():
-            found = model.transcribe([sound_file], languages=[language], return_hypotheses=True)
-        return found[0].text.strip()
+            found = model.transcribe([sound_file])
+        return found[0].strip()
+
+    # Why: the first try is always slow. Doing it now, with silence, means the
+    # first real words show up quickly.
+    with torch.inference_mode():
+        model.transcribe([torch.zeros(16000)])
 
     return listen

@@ -2,18 +2,25 @@
 // Automatic checks for the voice part. Run them with: npm test
 
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { LANGUAGES, toWav, toWords } from './speech'
+import { addWords, languageOf, toWav, toWords } from './speech'
 
 afterEach(() => vi.unstubAllGlobals())
 
 // ============================================================================
 // SECTION 1: LANGUAGES
 // ============================================================================
-describe('languages', () => {
-  it('has the 22 official Indian languages and English, once each', () => {
-    expect(new Set(LANGUAGES.map((l) => l.code)).size).toBe(23)
-    expect(LANGUAGES).toHaveLength(23)
-    expect(LANGUAGES.every((l) => l.name && l.own)).toBe(true)
+describe('language name', () => {
+  it('knows each language by its letters', () => {
+    const tests = {
+      'ഉപഭോക്താക്കളുടെ ഇമെയിലുകൾ': 'Malayalam', 'வாடிக்கையாளர் மின்னஞ்சல்': 'Tamil', 'కస్టమర్ ఇమెయిల్': 'Telugu',
+      'ಗ್ರಾಹಕರ ಇಮೇಲ್': 'Kannada', 'ગ્રાહક ઇમેઇલ': 'Gujarati', 'ਗਾਹਕ ਈਮੇਲ': 'Punjabi', 'ଗ୍ରାହକ ଇମେଲ': 'Odia',
+      'গ্রাহকের ইমেল': 'Bengali', 'গ্ৰাহকৰ ইমেইল': 'Assamese', 'ᱥᱟᱱᱛᱟᱲᱤ': 'Santali', 'ꯃꯤꯇꯩ': 'Manipuri',
+      'گاہک ای میل': 'Urdu or Kashmiri', 'ग्राहक ईमेल': 'Hindi or a similar language', 'customer emails': 'English', '': '',
+    }
+    for (const [words, name] of Object.entries(tests)) expect(languageOf(words)).toBe(name)
+  })
+  it('is not confused by English words inside a sentence', () => {
+    expect(languageOf('customer support emails ന് മറുപടി')).toBe('Malayalam')
   })
 })
 
@@ -34,14 +41,16 @@ describe('sound file', () => {
 // SECTION 3: THE WORDS
 // ============================================================================
 describe('words', () => {
-  it('starts with a capital letter and leaves Indian scripts alone', async () => {
-    for (const [heard, shown] of [['reply to emails', 'Reply to emails'], ['ईमेल', 'ईमेल'], ['', '']]) {
-      vi.stubGlobal('fetch', async () => Response.json({ text: heard }))
-      expect(await toWords(new Blob(), 'en')).toBe(shown)
-    }
+  it('come after typed text and start with a capital letter', () => {
+    expect(addWords('', 'reply to emails')).toBe('Reply to emails')
+    expect(addWords('Reply to ', 'emails')).toBe('Reply to emails')
+    expect(addWords('', 'ईमेल')).toBe('ईमेल')
+    expect(addWords('', '')).toBe('')
   })
-  it('reports a problem in the helper', async () => {
+  it('come from the helper, and a problem is reported', async () => {
+    vi.stubGlobal('fetch', async () => Response.json({ text: 'ईमेल' }))
+    expect(await toWords(new Blob())).toBe('ईमेल')
     vi.stubGlobal('fetch', async () => Response.json({}, { status: 500 }))
-    await expect(toWords(new Blob(), 'en')).rejects.toThrow()
+    await expect(toWords(new Blob())).rejects.toThrow()
   })
 })

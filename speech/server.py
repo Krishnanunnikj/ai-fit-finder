@@ -7,7 +7,6 @@ import re
 import tempfile
 from http.server import BaseHTTPRequestHandler, HTTPServer
 from pathlib import Path
-from urllib.parse import parse_qs, urlsplit
 
 # ============================================================================
 # SECTION 1: SETTINGS
@@ -16,16 +15,12 @@ from urllib.parse import parse_qs, urlsplit
 HOST = "127.0.0.1"
 PORT = 8756
 MAX_BYTES = 2_000_000  # about one minute of sound
-LANGUAGES = {
-    item["code"]
-    for item in json.loads((Path(__file__).parent / "languages.json").read_text("utf-8"))
-}
 OUR_APP = re.compile(r"http://(localhost|127\.0\.0\.1)(:\d+)?")
 
 
 # ============================================================================
 # SECTION 2: THE HELPER
-# "listen" is the model. It takes a sound file and a language, and returns words.
+# "listen" is the model. It takes a sound file and returns words.
 # ============================================================================
 def make_server(listen, port=PORT):
     class Helper(BaseHTTPRequestHandler):
@@ -55,8 +50,6 @@ def make_server(listen, port=PORT):
 
         # --- Sound comes in, words go out ---
         def do_POST(self):
-            url = urlsplit(self.path)
-            language = parse_qs(url.query).get("language", [""])[0]
             size = self.headers.get("Content-Length", "")
             # Why read before saying no: Windows can lose our answer if we hang up
             # while sound is still coming in. Sound that is too long is never read.
@@ -64,8 +57,8 @@ def make_server(listen, port=PORT):
             sound = self.rfile.read(int(size)) if fits else b""
             if not self.allowed():
                 return self.reply(403, {"error": "Only the app on this computer may use this."})
-            if url.path != "/transcribe" or language not in LANGUAGES:
-                return self.reply(400, {"error": "Unknown page or language."})
+            if self.path != "/transcribe":
+                return self.reply(400, {"error": "Unknown page."})
             if self.headers.get("Content-Type") != "audio/wav":
                 return self.reply(400, {"error": "Send a WAV sound."})
             if len(sound) <= 44:
@@ -75,7 +68,7 @@ def make_server(listen, port=PORT):
                 with tempfile.TemporaryDirectory() as folder:
                     file = Path(folder) / "voice.wav"
                     file.write_bytes(sound)
-                    text = listen(str(file), language)
+                    text = listen(str(file))
             except Exception as error:
                 print("The model could not read this sound:", repr(error))
                 return self.reply(500, {"error": "The model could not read this sound."})
@@ -96,7 +89,7 @@ if __name__ == "__main__":
     from model import load
 
     server = make_server(load())
-    print("Ready. Go back to the app and press Speak. Press Ctrl+C here to stop.")
+    print("Ready. Go back to the app and press the microphone. Press Ctrl+C here to stop.")
     try:
         server.serve_forever()
     except KeyboardInterrupt:
