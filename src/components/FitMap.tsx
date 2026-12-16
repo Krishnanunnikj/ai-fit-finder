@@ -1,11 +1,21 @@
-import { VERDICTS } from './content'
-import { REGIONS, type Position, type VerdictId } from './model'
+// FILE: FitMap.tsx
+// Draws the coloured map and moves the red pin.
 
+import { VERDICTS } from '../content/results'
+import { REGIONS, type Position, type VerdictId } from '../logic/scoring'
+
+// ============================================================================
+// SECTION 1: MAP SIZE
+// The size of the drawing, and how points turn into positions on it.
+// ============================================================================
 const W = 600
 const H = 480
 const x = (judgement: number) => (judgement / 100) * W
 const y = (readiness: number) => H - (readiness / 100) * H
 
+// ============================================================================
+// SECTION 2: PLACE NAMES
+// ============================================================================
 // Where each place name sits, in map coordinates, and how it wraps.
 // Why low in each region: the pin stands above its point, so it rarely covers a name there.
 const LABELS: Partial<Record<VerdictId, { at: [number, number]; lines: string[] }>> = {
@@ -16,6 +26,9 @@ const LABELS: Partial<Record<VerdictId, { at: [number, number]; lines: string[] 
   people: { at: [75, 10], lines: ['Keep it', 'with people'] },
 }
 
+// ============================================================================
+// SECTION 3: CONTOUR LINES
+// ============================================================================
 // Contour lines, so it reads as terrain. Purely decorative and always the same.
 const contour = (cx: number, cy: number, radius: number, seed: number) => {
   const points = Array.from({ length: 73 }, (_, i) => {
@@ -30,6 +43,10 @@ const CONTOURS = [
   ...Array.from({ length: 5 }, (_, i) => contour(520, 400, 18 + i * 22, 2.4 + i * 0.2)),
 ]
 
+// ============================================================================
+// SECTION 4: DRAW THE MAP
+// Layers from back to front: areas, contour lines, borders, names, pin.
+// ============================================================================
 interface Props {
   position: Position
   /** Set on the result page: the winning region stays bright, the rest fade. */
@@ -49,6 +66,7 @@ export function FitMap({ position, verdict }: Props) {
     <figure className="map">
       <div className="map-frame">
         <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={label}>
+          {/* The coloured areas */}
           {REGIONS.map((region) => (
             <g
               key={region.id}
@@ -61,13 +79,16 @@ export function FitMap({ position, verdict }: Props) {
             </g>
           ))}
 
+          {/* The thin contour lines */}
           <g className="contours">{CONTOURS.map((d) => <path key={d} d={d} />)}</g>
 
+          {/* The white borders between areas */}
           <path
             className="borders"
             d={`M0 ${y(40)}H${W} M${x(50)} ${y(40)}V${H} M${x(25)} 0V${y(40)} M${x(25)} ${y(65)}H${x(70)}V0`}
           />
 
+          {/* The place names */}
           {REGIONS.map(({ id }) => {
             const { at, lines } = LABELS[id]!
             return (
@@ -79,6 +100,7 @@ export function FitMap({ position, verdict }: Props) {
             )
           })}
 
+          {/* The red pin. The dashed circle shrinks as the app gets more sure */}
           <g className="pin" style={{ transform: `translate(${px}px, ${py}px)` }}>
             <circle
               className="search"
@@ -91,6 +113,7 @@ export function FitMap({ position, verdict }: Props) {
           </g>
         </svg>
       </div>
+      {/* The labels under the map */}
       <figcaption>
         <span className="axis-y">Ready to hand over <span aria-hidden="true">↑</span></span>
         <span className="axis-x">Needs judgement <span aria-hidden="true">→</span></span>

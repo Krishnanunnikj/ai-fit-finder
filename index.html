@@ -1,8 +1,12 @@
 <!doctype html>
+<!-- FILE: index.html. The one web page. The app is loaded into it. -->
 <html lang="en">
   <head>
+    <!-- SECTION 1: PAGE SETTINGS -->
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <!-- SECTION 2: NAME AND DESCRIPTION, shown in search results and shared links -->
     <title>AI Fit Finder: does this task really need AI?</title>
     <meta name="description" content="Answer ten questions about a task at work and see whether it needs AI, simple automation, or just a better process. Free and private." />
     <meta property="og:title" content="Does this task really need AI?" />
@@ -11,6 +15,7 @@
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
   </head>
   <body>
+    <!-- SECTION 3: THE APP. It is empty here. src/main.tsx fills it in. -->
     <div id="root"></div>
     <noscript>AI Fit Finder needs JavaScript to run.</noscript>
     <script type="module" src="/src/main.tsx"></script>

@@ -1,3 +1,6 @@
+// FILE: vite.config.ts
+// Settings for Vite, the tool that runs and builds the app.
+
 import react from '@vitejs/plugin-react'
 import { defineConfig } from 'vite'
 

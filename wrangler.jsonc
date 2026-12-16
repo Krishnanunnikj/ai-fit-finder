@@ -1,3 +1,5 @@
+// FILE: wrangler.jsonc
+// Settings for putting the app online with Cloudflare.
 {
   "name": "ai-fit-finder",
   "compatibility_date": "2026-12-01",

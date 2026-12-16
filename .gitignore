@@ -1,6 +1,12 @@
+# FILE: .gitignore
+# Files that must not go to GitHub.
+
+# SECTION 1: Made by the computer, so there is no need to save them
 node_modules/
 dist/
 .wrangler/
+*.log
+
+# SECTION 2: Private settings and passwords
 .env*
 .dev.vars
-*.log

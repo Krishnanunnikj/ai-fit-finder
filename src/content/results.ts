@@ -1,5 +1,13 @@
-import type { Answers, VerdictId } from './model'
+// FILE: results.ts
+// The words for every result, and the examples. Only words live here, no maths.
 
+import type { Answers } from '../logic/questions'
+import type { VerdictId } from '../logic/scoring'
+
+// ============================================================================
+// SECTION 1: WHAT A RESULT TEXT CONTAINS
+// Every result has a name, a headline, a short summary and three steps.
+// ============================================================================
 export interface Verdict {
   /** Short name printed on the map. */
   place: string
@@ -8,6 +16,10 @@ export interface Verdict {
   steps: [string, string, string]
 }
 
+// ============================================================================
+// SECTION 2: THE SIX RESULTS
+// The words shown on the result page.
+// ============================================================================
 export const VERDICTS: Record<VerdictId, Verdict> = {
   leave: {
     place: 'Leave it',
@@ -71,6 +83,11 @@ export const VERDICTS: Record<VerdictId, Verdict> = {
   },
 }
 
+// ============================================================================
+// SECTION 3: THE READY-MADE EXAMPLES
+// The example links on the first page. Each number is the position of the chosen
+// answer, and counting starts at 0.
+// ============================================================================
 export const EXAMPLES: { name: string; answers: Required<Answers> }[] = [
   {
     name: 'Sorting support emails',

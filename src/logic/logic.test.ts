@@ -1,10 +1,16 @@
+// FILE: logic.test.ts
+// Automatic checks for the rules. Run them with: npm test
+
 import { describe, expect, it } from 'vitest'
-import { EXAMPLES, VERDICTS } from './content'
-import {
-  evaluate, JUDGEMENT, position, QUESTIONS, READINESS, regionAt, REGIONS, type Answers,
-} from './model'
+import { EXAMPLES, VERDICTS } from '../content/results'
+import { QUESTIONS, type Answers } from './questions'
+import { evaluate, JUDGEMENT, position, READINESS, regionAt, REGIONS } from './scoring'
 import { fromHash, toHash } from './share'
 
+// ============================================================================
+// SECTION 1: HELPERS
+// Small tools used by the tests below.
+// ============================================================================
 const base = EXAMPLES[0].answers
 const verdictFor = (change: Answers) => evaluate({ ...base, ...change }).verdict
 
@@ -23,6 +29,10 @@ function* everyCombination(): Generator<Answers> {
   }
 }
 
+// ============================================================================
+// SECTION 2: THE SCORES AND THE MAP
+// Checks the points add up and the map has no holes.
+// ============================================================================
 describe('scoring', () => {
   it('has weights that add up to 1 and one score per option', () => {
     for (const axis of [JUDGEMENT, READINESS]) {
@@ -46,6 +56,10 @@ describe('scoring', () => {
   })
 })
 
+// ============================================================================
+// SECTION 3: SAFETY RULES
+// Tries every possible mix of answers, to be sure the app never gives risky advice.
+// ============================================================================
 describe('safety rules, checked against every combination of answers', () => {
   const all = [...everyCombination()].map((answers) => ({ answers, result: evaluate(answers) }))
 
@@ -76,6 +90,10 @@ describe('safety rules, checked against every combination of answers', () => {
   })
 })
 
+// ============================================================================
+// SECTION 4: RESULTS
+// Checks that known tasks get the result we expect.
+// ============================================================================
 describe('results', () => {
   it('places the four examples where a person would expect', () => {
     expect(EXAMPLES.map((e) => evaluate(e.answers).verdict)).toEqual(['agent', 'automation', 'assistant', 'people'])
@@ -102,6 +120,10 @@ describe('results', () => {
   })
 })
 
+// ============================================================================
+// SECTION 5: SHARED LINKS
+// Checks that links work, and that broken links do no harm.
+// ============================================================================
 describe('share links', () => {
   it('survives a round trip, including special characters', () => {
     const name = 'Refunds & returns #1 – 50% “fast”'

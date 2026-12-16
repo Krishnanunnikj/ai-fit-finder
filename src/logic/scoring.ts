@@ -1,118 +1,15 @@
-// The whole decision lives in this file: questions, scores, map regions and the result.
-// Why one file: anyone who doubts a result can read exactly how it was reached.
+// FILE: scoring.ts
+// The rules that turn ten answers into one result. There is no AI in here.
+// Anyone who doubts a result can read this file and see how it was reached.
 
-export type ChoiceId =
-  | 'rules' | 'input' | 'variation' | 'consistency' | 'mistake' | 'check' | 'examples' | 'privacy'
-export type NumberId = 'perWeek' | 'minutes'
-export type Answers = Partial<Record<ChoiceId | NumberId, number>>
-export type VerdictId = 'leave' | 'fix' | 'people' | 'automation' | 'agent' | 'assistant'
+import { QUESTIONS, type Answers, type ChoiceId } from './questions'
 
-interface Option {
-  label: string
-  /** How this answer moves the pin, shown on the result page. */
-  note: string
-}
-export type Question =
-  | { id: NumberId; kind: 'number'; title: string; help: string; unit: string; max: number; picks: number[] }
-  | { id: ChoiceId; kind: 'choice'; title: string; help: string; options: Option[] }
-
-export const QUESTIONS: Question[] = [
-  {
-    id: 'perWeek', kind: 'number', unit: 'times a week', max: 5000, picks: [5, 20, 100],
-    title: 'How often does this task happen?',
-    help: 'Count the whole team, not just one person.',
-  },
-  {
-    id: 'minutes', kind: 'number', unit: 'minutes each time', max: 480, picks: [5, 15, 45],
-    title: 'How long does it take each time?',
-    help: 'Hands-on time only. Leave out waiting.',
-  },
-  {
-    id: 'rules', kind: 'choice',
-    title: 'Could you write the rules on one page?',
-    help: 'Imagine explaining the task to someone on their first day.',
-    options: [
-      { label: 'Yes, all of them', note: 'The rules are clear, so software can follow them.' },
-      { label: 'Most of them', note: 'Most of the rules are clear.' },
-      { label: 'Only some', note: 'Only part of the work follows written rules.' },
-      { label: 'No, it takes judgement', note: 'The work depends on judgement, which fixed rules cannot copy.' },
-    ],
-  },
-  {
-    id: 'input', kind: 'choice',
-    title: 'What does the task start with?',
-    help: 'Pick what people mostly read or open first.',
-    options: [
-      { label: 'A form, spreadsheet or system record', note: 'The input is already tidy, so nothing needs interpreting.' },
-      { label: 'Emails or documents', note: 'Someone has to read free text. Reading is something AI does well.' },
-      { label: 'Calls, photos or a mix of everything', note: 'The input comes in many shapes, which adds interpretation.' },
-    ],
-  },
-  {
-    id: 'variation', kind: 'choice',
-    title: 'How often is a case unusual?',
-    help: 'Unusual means the normal steps do not quite work.',
-    options: [
-      { label: 'Rarely', note: 'Cases look alike.' },
-      { label: 'Sometimes', note: 'A few cases break the pattern.' },
-      { label: 'Often', note: 'Many cases break the pattern.' },
-      { label: 'Every case is different', note: 'No two cases match, so there is little pattern to learn.' },
-    ],
-  },
-  {
-    id: 'consistency', kind: 'choice',
-    title: 'Does everyone do it the same way?',
-    help: 'If two people would give two answers, so would a machine.',
-    options: [
-      { label: 'Yes, the same steps', note: 'The team already agrees on the steps.' },
-      { label: 'Small differences', note: 'People do it slightly differently.' },
-      { label: 'Everyone has their own way', note: 'There is no agreed way to do it yet. Automating now would lock in the confusion.' },
-    ],
-  },
-  {
-    id: 'mistake', kind: 'choice',
-    title: 'What happens if it goes wrong?',
-    help: 'Think of a bad day, not an average one.',
-    options: [
-      { label: 'We notice and fix it quickly', note: 'Mistakes are cheap to fix.' },
-      { label: 'It costs money or upsets someone', note: 'Mistakes have a real cost.' },
-      { label: 'Someone could be harmed, or we break the law', note: 'Mistakes are serious, so a person must make the final decision.' },
-    ],
-  },
-  {
-    id: 'check', kind: 'choice',
-    title: 'How fast can someone check the result?',
-    help: 'A result you can check at a glance is much safer to hand over.',
-    options: [
-      { label: 'In seconds', note: 'A person can check each result at a glance.' },
-      { label: 'In a few minutes', note: 'Checking takes a few minutes, which eats some of the time saved.' },
-      { label: 'Only by doing the work again', note: 'You can only check it by redoing it, so errors would slip through.' },
-    ],
-  },
-  {
-    id: 'examples', kind: 'choice',
-    title: 'Do you have past examples with the right answer?',
-    help: 'Finished cases you could use to test a new tool.',
-    options: [
-      { label: 'Yes, plenty', note: 'You have past cases to test against.' },
-      { label: 'A handful', note: 'You have a few past cases to test against.' },
-      { label: 'None', note: 'Without past cases, you cannot tell whether a tool works.' },
-    ],
-  },
-  {
-    id: 'privacy', kind: 'choice',
-    title: 'What kind of data is involved?',
-    help: 'This does not move the pin. It changes the safety steps you get.',
-    options: [
-      { label: 'Nothing sensitive', note: '' },
-      { label: 'Internal company information', note: '' },
-      { label: 'Personal or confidential data', note: '' },
-    ],
-  },
-]
-
-// Each axis is a weighted average of answers. Every score runs from 0 to 100,
-// and the weights on each axis add up to 1.
+// ============================================================================
+// SECTION 1: POINTS FOR EACH ANSWER
+// Every answer is worth 0 to 100 points. The first number in "scores" is for the
+// first answer, the second number is for the second answer, and so on.
+// "weight" says how much a question matters. The weights in each list add up to 1.
+// ============================================================================
 type Factor = { id: ChoiceId; weight: number; scores: number[] }
 
 /** Left to right on the map: 0 = follows rules, 100 = needs judgement. */
@@ -129,7 +26,12 @@ export const READINESS: Factor[] = [
   { id: 'examples', weight: 0.15, scores: [100, 50, 0] },
 ]
 
-// The map is the rulebook: the region under the pin IS the verdict.
+// ============================================================================
+// SECTION 2: THE AREAS ON THE MAP
+// The map is cut into areas. The area under the pin is the result.
+// ============================================================================
+export type VerdictId = 'leave' | 'fix' | 'people' | 'automation' | 'agent' | 'assistant'
+
 // Rect = [judgement from, judgement to, readiness from, readiness to]
 type Rect = [number, number, number, number]
 export const REGIONS: { id: VerdictId; rects: Rect[] }[] = [
@@ -140,6 +42,10 @@ export const REGIONS: { id: VerdictId; rects: Rect[] }[] = [
   { id: 'assistant', rects: [[25, 70, 40, 65], [70, 100, 40, 100]] },
 ]
 
+// ============================================================================
+// SECTION 3: WHERE THE PIN GOES
+// Turns the answers into a place on the map.
+// ============================================================================
 function average(factors: Factor[], answers: Answers) {
   let sum = 0
   let known = 0
@@ -171,6 +77,10 @@ export function position(answers: Answers): Position {
   return { judgement: j.value, readiness, uncertainty: 1 - (j.known + r.known) / 2 }
 }
 
+// ============================================================================
+// SECTION 4: WHICH AREA THE PIN IS IN
+// Looks up the area at one point on the map.
+// ============================================================================
 export function regionAt(judgement: number, readiness: number): VerdictId {
   // Upper edges belong to the next region; 100 is kept inside the last one.
   const within = (v: number, from: number, to: number) => v >= from && (v < to || to === 100)
@@ -181,6 +91,10 @@ export function regionAt(judgement: number, readiness: number): VerdictId {
   return hit.id
 }
 
+// ============================================================================
+// SECTION 5: HOW MUCH TIME COULD BE SAVED
+// The share of time each result might give back. 0.6 means 60%.
+// ============================================================================
 // Planning assumptions, not measurements: the share of time each approach might free up.
 export const SAVING_SHARE: Record<VerdictId, [number, number]> = {
   leave: [0, 0],
@@ -194,6 +108,10 @@ export const SAVING_SHARE: Record<VerdictId, [number, number]> = {
 /** Below this, building and looking after a tool costs more time than it returns. */
 export const MIN_HOURS_PER_WEEK = 1
 
+// ============================================================================
+// SECTION 6: THE FINAL RESULT
+// Puts everything together once all ten questions are answered.
+// ============================================================================
 export interface Result {
   verdict: VerdictId
   position: Position
@@ -223,6 +141,10 @@ export function evaluate(answers: Answers): Result {
   }
 }
 
+// ============================================================================
+// SECTION 7: REASONS AND SAFETY TIPS
+// Picks the short explanations shown on the result page.
+// ============================================================================
 /** The three answers that pulled the pin furthest from the middle. */
 function topReasons(answers: Answers) {
   return [...JUDGEMENT, ...READINESS]
