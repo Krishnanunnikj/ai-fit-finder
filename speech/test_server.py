@@ -1,18 +1,16 @@
-# FILE: test_server.py
 # Automatic checks for the speech helper. They use a pretend model, so they are fast.
 # Run them with: npm run test:speech
 
 import http.client
 import json
+import os
 import threading
 import unittest
 from pathlib import Path
 
 from server import MAX_BYTES, make_server
 
-# ============================================================================
-# SECTION 1: A PRETEND MODEL AND A HELPER TO TEST
-# ============================================================================
+# A pretend model, so the tests run in a second and need no download.
 seen = []
 
 
@@ -46,9 +44,6 @@ class HelperTest(unittest.TestCase):
         link.close()
         return result
 
-    # ============================================================================
-    # SECTION 2: THE CHECKS
-    # ============================================================================
     def test_returns_the_words(self):
         status, body, headers = self.ask()
         self.assertEqual((status, body), (200, {"text": "नमस्ते 100"}))
@@ -78,6 +73,11 @@ class HelperTest(unittest.TestCase):
     def test_keeps_working_after_a_model_error(self):
         self.assertEqual(self.ask(body=b"broken" * 20)[0], 500)
         self.assertEqual(self.ask()[0], 200)
+
+    @unittest.skipUnless(os.name == "nt", "only Windows allows this by mistake")
+    def test_will_not_start_twice(self):
+        with self.assertRaises(OSError):
+            make_server(pretend_model, port=self.server.server_port)
 
 
 if __name__ == "__main__":

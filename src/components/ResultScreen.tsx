@@ -1,19 +1,12 @@
-// FILE: ResultScreen.tsx
 // The last page. Shows the result, the reasons and what to do next.
 
 import { useState } from 'react'
 import { VERDICTS } from '../content/results'
 import { SAVING_SHARE, type Result } from '../logic/scoring'
 
-// ============================================================================
-// SECTION 1: SMALL HELPER
-// Writes hours in a tidy way, such as 5.3 or 12.
-// ============================================================================
+// 5.3 hours is useful, 12.4 is not, so bigger numbers get rounded.
 const hours = (n: number) => (n >= 10 ? Math.round(n) : Math.round(n * 10) / 10).toLocaleString('en')
 
-// ============================================================================
-// SECTION 2: THE SCREEN
-// ============================================================================
 interface ResultProps {
   name: string
   isExample: boolean
@@ -73,10 +66,7 @@ export function ResultScreen({ name, isExample, result, onEdit }: ResultProps) {
   )
 }
 
-// ============================================================================
-// SECTION 3: THE COPY BUTTON
-// Copies the web address, then says whether it worked. The icon turns into a tick.
-// ============================================================================
+// Copies the link and tells you if it worked.
 function CopyLink() {
   const [status, setStatus] = useState<'idle' | 'copied' | 'failed'>('idle')
   async function copy() {

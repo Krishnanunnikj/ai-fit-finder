@@ -1,19 +1,16 @@
-# FILE: ci.yml
 # GitHub runs these checks by itself each time the code changes.
 
 name: Checks
 
-# SECTION 1: WHEN TO RUN. On every change to main, and on every pull request.
 on:
   push:
     branches: [main]
   pull_request:
 
-# SECTION 2: WHAT IT MAY DO. Read the code, and nothing else.
+# It only needs to read the code.
 permissions:
   contents: read
 
-# SECTION 3: THE CHECKS. Install, test, then build.
 jobs:
   test:
     runs-on: ubuntu-latest

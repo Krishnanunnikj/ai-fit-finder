@@ -1,10 +1,5 @@
-// FILE: questions.ts
 // The ten questions the app asks. Only words live here, no maths.
 
-// ============================================================================
-// SECTION 1: NAMES AND SHAPES
-// The name of every question, and what a question and its answers look like.
-// ============================================================================
 export type ChoiceId =
   | 'rules' | 'input' | 'variation' | 'consistency' | 'mistake' | 'check' | 'examples' | 'privacy'
 export type NumberId = 'perWeek' | 'minutes'
@@ -19,12 +14,8 @@ export type Question =
   | { id: NumberId; kind: 'number'; title: string; help: string; unit: string; max: number; picks: number[] }
   | { id: ChoiceId; kind: 'choice'; title: string; help: string; options: Option[] }
 
-// ============================================================================
-// SECTION 2: THE TEN QUESTIONS
-// The words people see. They are asked in this order.
-// To change the wording, edit it here. If you add or remove an answer,
-// also update its score in scoring.ts.
-// ============================================================================
+// Asked in this order. Change the wording here any time, but if you add or remove
+// an answer, change its score in scoring.ts too.
 export const QUESTIONS: Question[] = [
   {
     id: 'perWeek', kind: 'number', unit: 'times a week', max: 5000, picks: [5, 20, 100],

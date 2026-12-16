@@ -1,17 +1,11 @@
-// FILE: speech.ts
 // Records your voice, and asks the speech helper on this computer for the words.
 
-// ============================================================================
-// SECTION 1: SETTINGS
-// ============================================================================
+// The speech helper listens here. If you change it, change it in speech/server.py too.
 const HELPER = 'http://127.0.0.1:8756/transcribe'
-const RATE = 16000 // The model listens to 16,000 sound points a second.
+const RATE = 16000 // the model wants 16,000 samples a second
 export const MAX_SECONDS = 30
 
-// ============================================================================
-// SECTION 2: RECORD
-// Opens the microphone. soFar() gives all the sound up to now. close() ends it.
-// ============================================================================
+// Opens the mic. soFar() gives you everything recorded up to now, close() ends it.
 export async function record() {
   const mic = await navigator.mediaDevices.getUserMedia({ audio: true })
   const recorder = new MediaRecorder(mic)
@@ -30,16 +24,13 @@ export async function record() {
     },
     close() {
       recorder.stop()
-      // Why: this turns off the microphone light in the browser.
+      // Without this the browser keeps showing the red mic light.
       mic.getTracks().forEach((track) => track.stop())
     },
   }
 }
 
-// ============================================================================
-// SECTION 3: MAKE A WAV FILE
-// A WAV file is a short note about the sound (44 bytes), then the sound itself.
-// ============================================================================
+// A WAV file is 44 bytes about the sound, then the sound itself.
 export function toWav(samples: Float32Array) {
   const view = new DataView(new ArrayBuffer(44 + samples.length * 2))
   const word = (at: number, text: string) => [...text].forEach((c, i) => view.setUint8(at + i, c.charCodeAt(0)))
@@ -59,9 +50,7 @@ export function toWav(samples: Float32Array) {
   return new Blob([view.buffer], { type: 'audio/wav' })
 }
 
-// ============================================================================
-// SECTION 4: ASK FOR THE WORDS
-// ============================================================================
+// Sends the sound to the helper and waits for the words.
 export async function toWords(sound: Blob): Promise<string> {
   const answer = await fetch(HELPER, {
     method: 'POST',
@@ -78,11 +67,8 @@ export function addWords(typed: string, words: string) {
   return text.charAt(0).toUpperCase() + text.slice(1)
 }
 
-// ============================================================================
-// SECTION 5: NAME THE LANGUAGE
-// The model does not say which language it heard, but the letters tell us.
-// ============================================================================
-// Why some names are not exact: Hindi, Marathi and others share the same letters.
+// The model never says which language it heard, but the letters give it away.
+// Hindi, Marathi, Nepali and a few more share the same letters, so that one stays vague.
 const LETTERS: [RegExp, string][] = [
   [/[\u0D00-\u0D7F]/g, 'Malayalam'],
   [/[\u0B80-\u0BFF]/g, 'Tamil'],
@@ -101,8 +87,8 @@ const LETTERS: [RegExp, string][] = [
 export function languageOf(words: string) {
   const counts = LETTERS.map(([letters, name]) => ({ name, count: words.match(letters)?.length ?? 0 }))
   const most = counts.reduce((a, b) => (b.count > a.count ? b : a))
-  // Why English comes last: people mix English words into every language.
+  // People drop English words into every language, so only say English if nothing else is there.
   if (!most.count) return words ? 'English' : ''
-  // These two letters are used in Assamese, but not in Bengali.
+  // Assamese has two letters that Bengali does not.
   return most.name === 'Bengali' && /[\u09F0\u09F1]/.test(words) ? 'Assamese' : most.name
 }

@@ -1,23 +1,16 @@
-// FILE: FitMap.tsx
 // Draws the coloured map and moves the red pin.
 
 import { VERDICTS } from '../content/results'
 import { REGIONS, type Position, type VerdictId } from '../logic/scoring'
 
-// ============================================================================
-// SECTION 1: MAP SIZE
-// The size of the drawing, and how points turn into positions on it.
-// ============================================================================
+// Size of the drawing. x() and y() turn points into a spot on it.
 const W = 600
 const H = 480
 const x = (judgement: number) => (judgement / 100) * W
 const y = (readiness: number) => H - (readiness / 100) * H
 
-// ============================================================================
-// SECTION 2: PLACE NAMES
-// ============================================================================
-// Where each place name sits, in map coordinates, and how it wraps.
-// Why low in each region: the pin stands above its point, so it rarely covers a name there.
+// Where each name sits. They are low in their area on purpose: the pin stands
+// above its point, so it hardly ever covers a name down there.
 const LABELS: Partial<Record<VerdictId, { at: [number, number]; lines: string[] }>> = {
   automation: { at: [12.5, 50], lines: ['Simple', 'automation'] },
   agent: { at: [47.5, 77], lines: ['AI agent', 'with approval'] },
@@ -26,10 +19,7 @@ const LABELS: Partial<Record<VerdictId, { at: [number, number]; lines: string[] 
   people: { at: [75, 10], lines: ['Keep it', 'with people'] },
 }
 
-// ============================================================================
-// SECTION 3: CONTOUR LINES
-// ============================================================================
-// Contour lines, so it reads as terrain. Purely decorative and always the same.
+// Wavy height lines, just to make it feel like a real map.
 const contour = (cx: number, cy: number, radius: number, seed: number) => {
   const points = Array.from({ length: 73 }, (_, i) => {
     const a = (i / 72) * Math.PI * 2
@@ -43,10 +33,7 @@ const CONTOURS = [
   ...Array.from({ length: 5 }, (_, i) => contour(520, 400, 18 + i * 22, 2.4 + i * 0.2)),
 ]
 
-// ============================================================================
-// SECTION 4: DRAW THE MAP
-// Layers from back to front: areas, contour lines, borders, names, pin.
-// ============================================================================
+// Draws from back to front, so the pin always ends up on top.
 interface Props {
   position: Position
   /** Set on the result page: the winning region stays bright, the rest fade. */

@@ -1,34 +1,31 @@
-# FILE: model.py
 # Loads the speech model and turns a sound file into words.
+
+import warnings
 
 import torch
 from transformers import AutoModel
 
-# ============================================================================
-# SECTION 1: WHICH MODEL
-# SraVaani was made by ARTPARK at the Indian Institute of Science.
-# ============================================================================
+# SraVaani comes from ARTPARK at the Indian Institute of Science.
 NAME = "ARTPARK-IISc/SraVaani-1.5"
-# Why a fixed version: the model brings its own code. This way, new code never
-# runs on your computer before someone has read it and changed this line.
+# The model comes with its own code. This version was checked before it was added here,
+# so keep it fixed. Read the new code first if you ever change this.
 VERSION = "ffd15cc3d5ae9b9d7fa5cec6badac2accbf91e01"
 
 
-# ============================================================================
-# SECTION 2: LOAD THE MODEL AND LISTEN
-# The first time, this downloads about 1 GB. After that it starts from your disk.
-# ============================================================================
+# torch prints a long warning about the way this model was saved. It still works fine.
+warnings.filterwarnings("ignore", message=".*torch.jit.load.*")
+
+
 def load():
     model = AutoModel.from_pretrained(NAME, revision=VERSION, trust_remote_code=True).eval()
 
     def listen(sound_file: str) -> str:
-        """Write down the words in one sound file. The model works out the language."""
+        """Write down the words in one sound file. The model works out the language itself."""
         with torch.inference_mode():
             found = model.transcribe([sound_file])
         return found[0].strip()
 
-    # Why: the first try is always slow. Doing it now, with silence, means the
-    # first real words show up quickly.
+    # The first try is always slow, so get it over with now on a second of silence.
     with torch.inference_mode():
         model.transcribe([torch.zeros(16000)])
 

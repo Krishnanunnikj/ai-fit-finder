@@ -1,15 +1,15 @@
-# FILE: .gitignore
 # Files that must not go to GitHub.
 
-# SECTION 1: Made by the computer, so there is no need to save them
+# made by the computer, no need to save it
 node_modules/
 dist/
 __pycache__/
+.venv/
 *.log
 
-# SECTION 2: Private settings and passwords
+# passwords and private settings
 .env*
 
-# SECTION 3: Design notes and test pages, only for this laptop
+# my own notes and drafts
 .claude/
 .design-previews/

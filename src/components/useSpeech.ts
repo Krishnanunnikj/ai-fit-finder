@@ -1,15 +1,11 @@
-// FILE: useSpeech.ts
 // Listens while you talk, and writes the words live.
 
 import { useEffect, useRef, useState } from 'react'
 import { addWords, languageOf, MAX_SECONDS, record, toWords } from '../logic/speech'
 
-// ============================================================================
-// SECTION 1: WHAT THE SCREEN CAN SEE
-// off: not listening. on: listening. ending: writing the last words.
-// ============================================================================
+// 'ending' is the short moment after you tap stop, while the last words come in.
 type State = 'off' | 'on' | 'ending'
-const PAUSE = 250 // A short rest between two looks at the sound, in milliseconds.
+const PAUSE = 250 // milliseconds to wait before asking again
 
 export function useSpeech(text: string, setText: (text: string) => void, maxLength: number) {
   const [state, setState] = useState<State>('off')
@@ -19,18 +15,15 @@ export function useSpeech(text: string, setText: (text: string) => void, maxLeng
   const gone = useRef(false)
   const busy = useRef(false)
 
-  // --- If people leave this page while talking: turn the microphone off ---
+  // Leaving the page while talking has to turn the mic off too.
   useEffect(() => {
     gone.current = false
     return () => void (gone.current = true)
   }, [])
 
-  // ============================================================================
-  // SECTION 2: LISTEN AND WRITE
-  // Again and again, it sends all the sound so far and shows the new words.
-  // ============================================================================
-  // Why all the sound each time: the model understands a whole sentence better
-  // than small pieces, so it can also fix words it got wrong at the start.
+  // Keeps sending the sound so far and shows whatever comes back.
+  // It sends everything each time, not just the new bit. The model is better with whole
+  // sentences, and this lets it fix words it got wrong at the start.
   async function start() {
     if (busy.current) return
     busy.current = true
@@ -59,7 +52,7 @@ export function useSpeech(text: string, setText: (text: string) => void, maxLeng
       }
       if (!words) setProblem('I did not hear any words. Please try again.')
     } catch (error) {
-      // Why TypeError: that is what the browser reports when nobody answers.
+      // A TypeError here means nobody answered, so the helper is not running.
       setProblem(
         error instanceof TypeError
           ? 'The speech helper is not running. The README shows how to start it. You can still type.'

@@ -1,14 +1,9 @@
-// FILE: QuestionScreen.tsx
 // Shows one question at a time.
 
 import { useRef, useState, type FormEvent } from 'react'
 import { QUESTIONS, type Question } from '../logic/questions'
 import { shake } from './shake'
 
-// ============================================================================
-// SECTION 1: WHAT THIS SCREEN NEEDS
-// The app hands these to the screen.
-// ============================================================================
 interface QuestionProps {
   question: Question
   index: number
@@ -18,9 +13,6 @@ interface QuestionProps {
   onBack: () => void
 }
 
-// ============================================================================
-// SECTION 2: THE SCREEN
-// ============================================================================
 export function QuestionScreen({ question, index, task, current, onAnswer, onBack }: QuestionProps) {
   return (
     <div className="step">
@@ -49,10 +41,7 @@ export function QuestionScreen({ question, index, task, current, onAnswer, onBac
   )
 }
 
-// ============================================================================
-// SECTION 3: THE NUMBER BOX
-// Used by the first two questions. People tap a number or type their own.
-// ============================================================================
+// The number box, used by the first two questions. Tap a number or type your own.
 function NumberInput({ question, current, onAnswer }: {
   question: Extract<Question, { kind: 'number' }>
   current?: number

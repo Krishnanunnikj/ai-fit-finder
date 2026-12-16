@@ -1,4 +1,3 @@
-// FILE: speech.test.ts
 // Automatic checks for the voice part. Run them with: npm test
 
 import { afterEach, describe, expect, it, vi } from 'vitest'
@@ -6,9 +5,6 @@ import { addWords, languageOf, toWav, toWords } from './speech'
 
 afterEach(() => vi.unstubAllGlobals())
 
-// ============================================================================
-// SECTION 1: LANGUAGES
-// ============================================================================
 describe('language name', () => {
   it('knows each language by its letters', () => {
     const tests = {
@@ -24,9 +20,6 @@ describe('language name', () => {
   })
 })
 
-// ============================================================================
-// SECTION 2: THE SOUND FILE
-// ============================================================================
 describe('sound file', () => {
   it('has a correct note and keeps loud sound inside the limits', async () => {
     const view = new DataView(await toWav(new Float32Array([0, 1, -1, 5])).arrayBuffer())
@@ -37,9 +30,6 @@ describe('sound file', () => {
   })
 })
 
-// ============================================================================
-// SECTION 3: THE WORDS
-// ============================================================================
 describe('words', () => {
   it('come after typed text and start with a capital letter', () => {
     expect(addWords('', 'reply to emails')).toBe('Reply to emails')

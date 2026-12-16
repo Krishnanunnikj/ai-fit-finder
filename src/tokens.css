@@ -1,10 +1,7 @@
-/* FILE: tokens.css
-   Every colour, font and speed in one place.
+/* Every colour, font and speed in one place.
    Change a value here and it changes everywhere. */
 
-/* ============================================================================
-   SECTION 1: LIGHT COLOURS, FONTS AND SPEED
-   ============================================================================ */
+/* Light colours, fonts and speeds */
 :root {
   color-scheme: light;
   --paper: #e6eeeb;
@@ -30,10 +27,7 @@
   --slow: 400ms;
 }
 
-/* ============================================================================
-   SECTION 2: DARK COLOURS
-   Only for screens. Paper always prints in the light colours.
-   ============================================================================ */
+/* Dark colours. Screens only, because paper is always white. */
 @media screen {
   :root[data-theme='dark'] {
     color-scheme: dark;

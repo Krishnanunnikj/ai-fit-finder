@@ -1,15 +1,10 @@
-// FILE: scoring.ts
 // The rules that turn ten answers into one result. There is no AI in this file.
 // Anyone who doubts a result can read this file and see how it was reached.
 
 import { QUESTIONS, type Answers, type ChoiceId } from './questions'
 
-// ============================================================================
-// SECTION 1: POINTS FOR EACH ANSWER
-// Every answer is worth 0 to 100 points. The first number in "scores" is for the
-// first answer, the second number is for the second answer, and so on.
-// "weight" says how much a question matters. The weights in each list add up to 1.
-// ============================================================================
+// Every answer gets 0 to 100 points, in the same order as the answers in questions.ts.
+// Weight is how much the question matters. Each list adds up to 1.
 type Factor = { id: ChoiceId; weight: number; scores: number[] }
 
 /** Left to right on the map: 0 = follows rules, 100 = needs judgement. */
@@ -26,10 +21,7 @@ export const READINESS: Factor[] = [
   { id: 'examples', weight: 0.15, scores: [100, 50, 0] },
 ]
 
-// ============================================================================
-// SECTION 2: THE AREAS ON THE MAP
-// The map is cut into areas. The area under the pin is the result.
-// ============================================================================
+// The map is cut into these areas. Wherever the pin lands, that is the result.
 export type VerdictId = 'leave' | 'fix' | 'people' | 'automation' | 'agent' | 'assistant'
 
 // Rect = [judgement from, judgement to, readiness from, readiness to]
@@ -42,10 +34,7 @@ export const REGIONS: { id: VerdictId; rects: Rect[] }[] = [
   { id: 'assistant', rects: [[25, 70, 40, 65], [70, 100, 40, 100]] },
 ]
 
-// ============================================================================
-// SECTION 3: WHERE THE PIN GOES
-// Turns the answers into a place on the map.
-// ============================================================================
+// Used for both directions on the map. Questions nobody has answered yet are skipped.
 function average(factors: Factor[], answers: Answers) {
   let sum = 0
   let known = 0
@@ -55,7 +44,7 @@ function average(factors: Factor[], answers: Answers) {
     sum += f.weight * f.scores[answer]
     known += f.weight
   }
-  // Why 50: with no answers yet, the pin waits in the middle of the map.
+  // No answers yet, so wait in the middle.
   return { value: known ? sum / known : 50, known }
 }
 
@@ -66,21 +55,19 @@ export interface Position {
   uncertainty: number
 }
 
+// Where the pin goes for the answers so far.
 export function position(answers: Answers): Position {
   const j = average(JUDGEMENT, answers)
   const r = average(READINESS, answers)
   let readiness = r.value
-  // Why limits: an average can hide one serious problem, so these answers set a ceiling.
+  // An average can hide one really bad answer, so these ones put a limit on the score.
   if (answers.mistake === 2) readiness = Math.min(readiness, 60)
   if (answers.mistake === 2 && answers.check === 2) readiness = Math.min(readiness, 35)
   if (answers.consistency === 2) readiness = Math.min(readiness, 35)
   return { judgement: j.value, readiness, uncertainty: 1 - (j.known + r.known) / 2 }
 }
 
-// ============================================================================
-// SECTION 4: WHICH AREA THE PIN IS IN
-// Looks up the area at one point on the map.
-// ============================================================================
+// Which area is this point in?
 export function regionAt(judgement: number, readiness: number): VerdictId {
   // Upper edges belong to the next region; 100 is kept inside the last one.
   const within = (v: number, from: number, to: number) => v >= from && (v < to || to === 100)
@@ -91,11 +78,7 @@ export function regionAt(judgement: number, readiness: number): VerdictId {
   return hit.id
 }
 
-// ============================================================================
-// SECTION 5: HOW MUCH TIME COULD BE SAVED
-// The share of time each result might give back. 0.6 means 60%.
-// ============================================================================
-// Planning assumptions, not measurements: the share of time each approach might free up.
+// How much time each result might save. 0.6 means 60%. These are guesses, not measurements.
 export const SAVING_SHARE: Record<VerdictId, [number, number]> = {
   leave: [0, 0],
   fix: [0, 0],
@@ -108,10 +91,7 @@ export const SAVING_SHARE: Record<VerdictId, [number, number]> = {
 /** Below this, building and looking after a tool costs more time than it returns. */
 export const MIN_HOURS_PER_WEEK = 1
 
-// ============================================================================
-// SECTION 6: THE FINAL RESULT
-// Puts everything together once all ten questions are answered.
-// ============================================================================
+// All ten questions are answered, so put it all together.
 export interface Result {
   verdict: VerdictId
   position: Position
@@ -141,10 +121,6 @@ export function evaluate(answers: Answers): Result {
   }
 }
 
-// ============================================================================
-// SECTION 7: REASONS AND SAFETY TIPS
-// Picks the short explanations shown on the result page.
-// ============================================================================
 /** The three answers that pulled the pin furthest from the middle. */
 function topReasons(answers: Answers) {
   return [...JUDGEMENT, ...READINESS]
@@ -157,6 +133,7 @@ function topReasons(answers: Answers) {
     })
 }
 
+// The tips under "Stay safe". Which ones you get depends on your answers.
 function safeguards(a: Answers) {
   const list: string[] = []
   if (a.privacy === 2) list.push('Remove names and account details before any outside tool sees the data, or run the tool on your own computers.')

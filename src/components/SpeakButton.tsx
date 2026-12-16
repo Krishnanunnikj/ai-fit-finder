@@ -1,9 +1,5 @@
-// FILE: SpeakButton.tsx
 // The small microphone at the end of the task box.
 
-// ============================================================================
-// SECTION 1: ICONS
-// ============================================================================
 const MIC = 'M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3ZM5 11a7 7 0 0 0 14 0M12 18v3'
 const STOP = 'M8 8h8v8H8Z'
 
@@ -13,10 +9,7 @@ interface SpeakProps {
   onStop: () => void
 }
 
-// ============================================================================
-// SECTION 2: THE BUTTON
-// Tap once to talk. Tap again to stop.
-// ============================================================================
+// Tap to talk, tap again to stop.
 export function SpeakButton({ state, onStart, onStop }: SpeakProps) {
   const off = state === 'off'
   const label = off ? 'Speak your task' : 'Stop listening'

@@ -78,47 +78,70 @@ If you copy the link and give it to someone, they can see your answers. So only 
 
 ## Run it on your computer
 
-First install [Node.js](https://nodejs.org), version 22 or newer. Then open a terminal in this folder and type these lines, one at a time:
+1. Install [Node.js](https://nodejs.org), version 22.12 or newer.
+2. Get the app. At the top of this page, press the green **Code** button, then **Download ZIP**. Unzip it.
+3. Open a terminal inside that folder. On Windows, open the folder, click the address bar, type `cmd` and press Enter.
+4. Type these lines, one at a time:
 
-```bash
-npm install
-npm run dev
-```
+   ```bash
+   npm install
+   npm run dev
+   ```
 
-The first line gets the parts the app needs. The second line starts the app and shows a web address. Open that address in your browser.
+The first line gets the parts the app needs. The second line starts the app and shows a web address. Open that address in Chrome or Edge.
 
-To check that everything works, type:
+Keep the terminal open while you use the app. To stop it, press **Ctrl+C**.
 
-```bash
-npm test
-```
+To check that everything works, type `npm test`.
 
 ## Turn on the speech helper
 
-The speech helper is a small program that listens to your voice. It uses a free AI model called [SraVaani 1.5](https://huggingface.co/ARTPARK-IISc/SraVaani-1.5), made by ARTPARK at the Indian Institute of Science.
+You only need this if you want to talk instead of type.
 
-You do steps 1 to 3 only once:
+The speech helper is a small program that listens to your voice. It uses a free AI model called [SraVaani 1.5](https://huggingface.co/ARTPARK-IISc/SraVaani-1.5), made by ARTPARK at the Indian Institute of Science. It needs about 3 GB of free memory.
 
-1. Install [Python](https://www.python.org/downloads/), version 3.10 or newer.
+**Do this once:**
+
+1. Install [Python](https://www.python.org/downloads/), version 3.10 or newer. On Windows, tick **Add python.exe to PATH** in the installer.
 2. Make a free account on Hugging Face. Open the [model page](https://huggingface.co/ARTPARK-IISc/SraVaani-1.5) and agree to its rules.
-3. Type these lines, one at a time. The second line asks you to sign in.
+3. Open a **new** terminal in the app's folder. Leave the other one running.
+4. **Only on Mac and Linux**, type these two lines first:
 
    ```bash
-   pip install -r speech/requirements.txt
+   python3 -m venv .venv
+   source .venv/bin/activate
+   ```
+
+5. Now type these lines, one at a time. The second one asks you to sign in. Use the same account as in step 2.
+
+   ```bash
+   python -m pip install -r speech/requirements.txt
    hf auth login
    ```
 
-4. Start the helper. Keep this window open while you use the app.
+**Do this every time you want to talk:**
 
-   ```bash
-   npm run speech
-   ```
+```bash
+npm run speech
+```
 
-The first start is slow, because it downloads about 1 GB. Wait until it says **Ready**.
+Wait until it says **Ready**, then tap the microphone in the app. The first start is slow, because it downloads about 1 GB.
+
+On Mac and Linux, type `source .venv/bin/activate` first if you opened a new terminal.
+
+### If something goes wrong
+
+| What you see | What to do |
+|---|---|
+| "The speech helper is not running" | Start it with `npm run speech` and wait for **Ready**. |
+| "Could not get the speech model" | Agree to the rules on the model page, then sign in with that same account. |
+| "A speech helper is already running" | You started it twice. Use the one that is open. |
+| "The microphone is off" | Click the icon next to the web address and allow the microphone. |
+| "running scripts is disabled" (Windows) | You are in PowerShell. Use `cmd` instead, as in step 3 above. |
 
 ## What is inside
 
-Every file starts with a note that says what it is for. Inside each file, every part has a **SECTION** label that says what that part does.
+Every code file starts with a short note that says what it is for. The tricky parts have a note too.
 
 | File | What it does |
 |---|---|

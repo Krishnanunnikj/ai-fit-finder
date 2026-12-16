@@ -1,4 +1,3 @@
-// FILE: StartScreen.tsx
 // The first page. People type a task, or open a finished example.
 
 import { useEffect, useRef, useState, type FormEvent } from 'react'
@@ -9,10 +8,6 @@ import { shake } from './shake'
 import { SpeakButton } from './SpeakButton'
 import { useSpeech } from './useSpeech'
 
-// ============================================================================
-// SECTION 1: WHAT THIS SCREEN NEEDS
-// The app hands these to the screen.
-// ============================================================================
 interface StartProps {
   name: string
   setName: (name: string) => void
@@ -20,9 +15,6 @@ interface StartProps {
   onExample: (name: string, answers: Answers) => void
 }
 
-// ============================================================================
-// SECTION 2: THE SCREEN
-// ============================================================================
 export function StartScreen({ name, setName, onStart, onExample }: StartProps) {
   const box = useRef<HTMLInputElement>(null)
   const [tried, setTried] = useState(false)

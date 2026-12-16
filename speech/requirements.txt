@@ -1,5 +1,4 @@
-# FILE: requirements.txt
 # The parts the speech helper needs.
-torch>=2.6
-transformers>=4.50
-sentencepiece>=0.2
+torch>=2.6,<3
+transformers>=4.50,<6
+sentencepiece>=0.2,<0.3

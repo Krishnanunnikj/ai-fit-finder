@@ -1,11 +1,7 @@
-/* FILE: styles.css
-   How everything looks. The idea is a printed walking map:
+/* How everything looks. The idea is a printed walking map:
    flat land colours, thin contour lines and one red pin. */
 
-/* ============================================================================
-   SECTION 1: BASE TEXT
-   The colours and fonts come from tokens.css.
-   ============================================================================ */
+/* Base text. The colours and fonts come from tokens.css. */
 :root {
   font-family: var(--body);
   font-size: 106.25%;
@@ -14,10 +10,7 @@
   background: var(--paper);
 }
 
-/* ============================================================================
-   SECTION 2: BASIC RESET
-   Removes the browser's own spacing, so every browser looks the same.
-   ============================================================================ */
+/* Clear the browser's own spacing so it looks the same everywhere */
 *, *::before, *::after { box-sizing: border-box; }
 body { margin: 0; }
 h1, h2, h3, p, ul, ol, figure { margin: 0; }
@@ -28,10 +21,7 @@ a { color: inherit; }
 :focus-visible { outline: 3px solid var(--pin); outline-offset: 3px; }
 h1[tabindex]:focus { outline: none; }
 
-/* ============================================================================
-   SECTION 3: PAGE LAYOUT
-   Top bar, two columns in the middle, bottom bar.
-   ============================================================================ */
+/* Page layout: top bar, two columns, bottom bar */
 .page {
   min-height: 100svh;
   max-width: 80rem;
@@ -58,10 +48,7 @@ main {
 main[data-view='result'] { align-items: start; }
 main[data-view='result'] .map { position: sticky; top: 1.25rem; }
 
-/* ============================================================================
-   SECTION 4: THE MAP
-   The coloured areas, lines, names and the pin.
-   ============================================================================ */
+/* The map and the pin */
 .map-frame {
   background: var(--sheet);
   padding: 0.6rem;
@@ -103,10 +90,7 @@ main[data-view='result'] .map { position: sticky; top: 1.25rem; }
 .pin-eye { fill: var(--sheet); }
 .pin-shadow { fill: var(--shadow); }
 
-/* ============================================================================
-   SECTION 5: THE SCREENS
-   Titles, text boxes, buttons and answers.
-   ============================================================================ */
+/* Questions, text boxes and buttons */
 .panel { scroll-margin-top: 1rem; }
 .step > * { animation: arrive var(--slow) var(--ease) both; }
 .step > :nth-child(2) { animation-delay: 0.05s; }
@@ -191,10 +175,7 @@ progress::-moz-progress-bar { background: var(--pin); }
 .picks button { min-width: 4.5rem; min-height: 3rem; font: 650 1.1rem var(--display); }
 form + .link { margin-top: 0.75rem; }
 
-/* ============================================================================
-   SECTION 6: THE RESULT PAGE
-   Hours, reasons, steps and tips.
-   ============================================================================ */
+/* The result page */
 .result > .task { margin-bottom: 0.6rem; }
 .hours { margin: 1.75rem 0; padding: 1.2rem 0; border-block: 1.5px solid var(--line); }
 .figure { font: 700 clamp(1.5rem, 2.8vw, 2rem)/1.2 var(--display); margin-bottom: 0.4rem; }
@@ -209,10 +190,7 @@ form + .link { margin-top: 0.75rem; }
 @keyframes swap { from { opacity: 0; transform: scale(0.6); filter: blur(3px); } }
 .small { margin-top: 0.8rem; font-size: 0.9rem; color: var(--ink-soft); }
 
-/* ============================================================================
-   SECTION 7: PHONES AND SMALL SCREENS
-   One column. The map sits above the question.
-   ============================================================================ */
+/* Phones: one column, with the map on top */
 @media (max-width: 56rem) {
   main { grid-template-columns: minmax(0, 1fr); gap: 1.5rem; align-items: start; align-content: start; }
   main[data-view='result'] .map { position: static; }
@@ -221,18 +199,12 @@ form + .link { margin-top: 0.75rem; }
   main[data-view='question'] .map { width: min(100%, 21rem); margin-inline: auto; }
 }
 
-/* ============================================================================
-   SECTION 8: LESS MOVEMENT
-   Turns off animation for people who ask their device for less motion.
-   ============================================================================ */
+/* Some people ask their device for less movement, so stop everything */
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
 
-/* ============================================================================
-   SECTION 9: PRINTING
-   Hides buttons and keeps the map small on paper.
-   ============================================================================ */
+/* Printing: hide the buttons, keep the map small */
 @media print {
   :root { background: white; font-size: 10.5pt; }
   header, footer, .actions, .small { display: none; }
@@ -240,6 +212,6 @@ form + .link { margin-top: 0.75rem; }
   main[data-view='result'] .map { position: static; width: 42%; margin-bottom: 1rem; print-color-adjust: exact; }
   .step > * { animation: none; }
   .hours { margin: 1rem 0; padding: 0.8rem 0; }
-  /* Why: never leave a heading alone at the bottom of a page. */
+  /* Never leave a heading alone at the bottom of a page. */
   .result h2 { margin-top: 1.1rem; break-after: avoid; }
 }
